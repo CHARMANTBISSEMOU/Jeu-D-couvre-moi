@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Découvre-moi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --primary: #bb86fc;
+      --secondary: #03dac6;
+      --text: #ffffff;
+      --text-muted: #aaaaaa;
+      --error: #cf6679;
+      --success: #4caf50;
+      --warning: #ffb300;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex; justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%; max-width: 600px;
+      padding: 20px;
+      position: relative;
+    }
+    .view {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    h1, h2, h3 { margin-top: 0; }
+    p { color: var(--text-muted); line-height: 1.5; }
+    
+    input, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border: 1px solid #333;
+      border-radius: var(--radius);
+      background: #2a2a2a;
+      color: white;
+      font-family: inherit;
+      font-size: 16px;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #000;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-bottom: 10px;
+    }
+    button:hover { background: #9c64e8; }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: #333; color: white; }
+    button.secondary:hover { background: #444; }
+    button.danger { background: var(--error); color: white; }
+    button.success { background: var(--success); color: white; }
+    button.outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    
+    .card {
+      background: var(--surface);
+      padding: 20px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px; border-bottom: 1px solid #333;
+    }
+    .list-item:last-child { border-bottom: none; }
+    
+    .status-dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+      margin-right: 8px;
+    }
+    .status-dot.online { background-color: var(--success); }
+    .status-dot.offline { background-color: var(--error); }
+    .status-dot.ingame { background-color: var(--warning); }
+    
+    .flex-row { display: flex; gap: 10px; }
+    .flex-row > * { flex: 1; }
+    
+    #notification {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      background: #333; padding: 15px 25px; border-radius: 30px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: none; z-index: 1000;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translate(-50%, -20px) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    
+    /* Modal Challenge */
+    #challenge_modal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none; justify-content: center; align-items: center; z-index: 999;
+    }
+    #challenge_modal .card { width: 90%; max-width: 400px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="notification">Notification message</div>
+  
+  <div id="challenge_modal">
+    <div class="card">
+      <h2 id="challenge_text">Charles vous défie !</h2>
+      <div class="flex-row">
+        <button id="btn_accept_challenge" class="success">Accepter</button>
+        <button id="btn_reject_challenge" class="danger">Refuser</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    
+    <!-- LOGIN VIEW -->
+    <div id="login_view" class="view active">
+      <div class="card">
+        <h1 style="text-align: center; color: var(--primary);">Découvre-moi</h1>
+        <p style="text-align: center;">Connectez-vous pour jouer.</p>
+        <input type="text" id="login_name" placeholder="Prénom">
+        <input type="password" id="login_password" placeholder="Mot de passe">
+        <button onclick="login()">Se connecter</button>
+        <p style="text-align: center; margin-top: 20px;">
+          Pas encore de compte ? <br><br>
+          <button class="outline" onclick="showView('register_view')">Demander un accès</button>
+        </p>
+      </div>
+    </div>
+    
+    <!-- REGISTER VIEW -->
+    <div id="register_view" class="view">
+      <div class="card">
+        <h2>Créer un compte</h2>
+        <p>Un message WhatsApp sera préparé pour avertir Charles.</p>
+        <input type="text" id="reg_name" placeholder="Votre prénom">
+        <input type="text" id="reg_phone" placeholder="Votre numéro WhatsApp (ex: +33612345678)">
+        <button onclick="requestAccount()">Envoyer la demande</button>
+        <button class="secondary" onclick="showView('login_view')">Retour</button>
+      </div>
+    </div>
+    
+    <!-- ADMIN VIEW -->
+    <div id="admin_view" class="view">
+      <h1 style="color: var(--primary);">Panneau Admin</h1>
+      <div style="float: right; margin-top: -50px; display: flex; gap: 10px;">
+        <button class="outline" onclick="showView('lobby_view')" style="width: auto; padding: 8px 15px; margin: 0;">Aller au Lobby</button>
+        <button class="secondary" onclick="logout()" style="width: auto; padding: 8px 15px; margin: 0;">Déconnexion</button>
+      </div>
+      
+      <div class="card">
+        <h3>Demandes en attente</h3>
+        <div id="admin_pending_list">Aucune demande.</div>
+      </div>
+      
+      <div class="card">
+        <h3>Joueurs Actifs</h3>
+        <div id="admin_users_list"></div>
+      </div>
+      
+      <div class="card">
+        <h3>Parties en cours</h3>
+        <div id="admin_games_list"></div>
+      </div>
+    </div>
+    
+    <!-- LOBBY VIEW -->
+    <div id="lobby_view" class="view">
+      <h1 style="color: var(--primary);">Le Lobby</h1>
+      <p>Bienvenue, <span id="lobby_username" style="color:white; font-weight:bold;"></span> !</p>
+      <div style="float: right; margin-top: -65px; display: flex; gap: 10px;">
+        <button class="outline" id="btn_go_admin" onclick="showView('admin_view')" style="width: auto; padding: 8px 15px; margin: 0; display: none;">Admin</button>
+        <button class="secondary" onclick="logout()" style="width: auto; padding: 8px 15px; margin: 0;">Déconnexion</button>
+      </div>
+      
+      <div class="card">
+        <h3>Joueurs en ligne</h3>
+        <div id="lobby_players_list">
+          <p>Recherche des joueurs...</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- GAME VIEW -->
+    <div id="game_view" class="view">
+      <h2 style="color: var(--primary);">Partie contre <span id="game_opponent"></span></h2>
+      <div class="card" id="game_board">
+        <!-- Dynamic game content goes here -->
+      </div>
+      <button class="danger" onclick="leaveGame()">Quitter la partie</button>
+    </div>
+    
+  </div>
+
+  <script>
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    let ws;
+    
+    let currentUser = null;
+    let isAdmin = false;
+    let currentGame = null;
+    let totalQuestionsCount = 0; // Will receive this from server if needed, or assume large.
+    const DEFAULT_WHATSAPP = "697072836";
+    
+    function connectWS() {
+      ws = new WebSocket(`${protocol}//${location.host}`);
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        handleMessage(data);
+      };
+      ws.onclose = () => {
+        showNotification("Connexion perdue. Tentative de reconnexion...");
+        setTimeout(connectWS, 2000);
+      };
+    }
+    connectWS();
+
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function showNotification(msg) {
+      const el = document.getElementById('notification');
+      el.innerText = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 4000);
+    }
+    
+    function send(type, payload = {}) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type, ...payload }));
+      }
+    }
+
+    function handleMessage(data) {
+      switch(data.type) {
+        case 'error':
+        case 'game_error':
+          showNotification('Erreur : ' + data.message);
+          break;
+        case 'notification':
+          showNotification(data.message);
+          break;
+        case 'request_success':
+          showNotification("Demande envoyée !");
+          showView('login_view');
+          break;
+        case 'login_success':
+          currentUser = data.name;
+          isAdmin = data.isAdmin;
+          document.getElementById('lobby_username').innerText = currentUser;
+          if (isAdmin) {
+            document.getElementById('btn_go_admin').style.display = 'block';
+            showView('admin_view');
+          } else {
+            showView('lobby_view');
+          }
+          break;
+        case 'login_error':
+          showNotification(data.message);
+          break;
+        case 'admin_update':
+          if(isAdmin) renderAdmin(data);
+          totalQuestionsCount = data.questions.length;
+          break;
+        case 'lobby_update':
+          if(!currentGame) renderLobby(data.players);
+          break;
+        case 'admin_password_show':
+          alert(`Nouveau mot de passe pour ${data.name} : ${data.password}\nVeuillez le noter, il ne sera plus affiché.`);
+          break;
+        case 'challenge_received':
+          showChallengeModal(data.challengerName);
+          break;
+        case 'challenge_rejected':
+          showNotification(`${data.targetName} a refusé le défi.`);
+          break;
+        case 'game_state':
+          currentGame = data.state;
+          showView('game_view');
+          renderGame();
+          break;
+        case 'game_cancelled':
+          currentGame = null;
+          showView('lobby_view');
+          break;
+      }
+    }
+
+    // -- LOGIN / REG --
+    function login() {
+      const name = document.getElementById('login_name').value.trim();
+      const password = document.getElementById('login_password').value.trim();
+      if(name && password) send('login', { name, password });
+    }
+    function requestAccount() {
+      const name = document.getElementById('reg_name').value.trim();
+      const phone = document.getElementById('reg_phone').value.trim();
+      if(!name || !phone) return showNotification("Remplissez tous les champs.");
+      
+      // Send WS request
+      send('request_account', { name, phone });
+      
+      // Open WhatsApp
+      const text = `Nouvelle demande de ${name} (WhatsApp: ${phone}) — En attente d'approbation`;
+      window.open(`https://wa.me/${DEFAULT_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+    function logout() {
+      // Lazy logout by refreshing
+      location.reload();
+    }
+
+    // -- ADMIN --
+    function renderAdmin(data) {
+      const pendingList = document.getElementById('admin_pending_list');
+      if (data.pendingRequests.length === 0) pendingList.innerHTML = "<p>Aucune demande.</p>";
+      else {
+        pendingList.innerHTML = data.pendingRequests.map(r => `
+          <div class="list-item">
+            <div><strong>${r.name}</strong><br><small>${r.phone}</small></div>
+            <div>
+              <button class="success" style="padding:5px; width:auto;" onclick="send('admin_approve', {id:'${r.id}'})">✓</button>
+              <button class="danger" style="padding:5px; width:auto;" onclick="send('admin_reject', {id:'${r.id}'})">✗</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      const usersList = document.getElementById('admin_users_list');
+      usersList.innerHTML = data.users.filter(u => !u.isAdmin).map(u => `
+        <div class="list-item">
+          <div>${u.name}</div>
+          <div>
+            <button class="outline" style="padding:5px; width:auto;" onclick="send('admin_reset_password', {name:'${u.name}'})">Reset MDP</button>
+            <button class="danger" style="padding:5px; width:auto;" onclick="send('admin_delete_user', {name:'${u.name}'})">Supprimer</button>
+          </div>
+        </div>
+      `).join('');
+      
+      const gamesList = document.getElementById('admin_games_list');
+      if (data.games.length === 0) gamesList.innerHTML = "<p>Aucune partie.</p>";
+      else {
+        gamesList.innerHTML = data.games.map(g => `
+          <div class="list-item">
+            <div>${g.playerX} vs ${g.playerY} (Tour: ${g.turn})</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // -- LOBBY --
+    function renderLobby(players) {
+      const list = document.getElementById('lobby_players_list');
+      const others = players.filter(p => p.name !== currentUser);
+      if (others.length === 0) list.innerHTML = "<p>Aucun autre joueur.</p>";
+      else {
+        list.innerHTML = others.map(p => {
+          let dot = p.isOnline ? 'online' : 'offline';
+          if (p.status === 'in_game') dot = 'ingame';
+          let statusText = p.isOnline ? (p.status === 'in_game' ? 'En partie' : 'En ligne') : 'Hors ligne';
+          
+          let btn = '';
+          if (p.isOnline && p.status !== 'in_game') {
+            btn = `<button class="primary" style="padding:5px 10px; width:auto;" onclick="challenge('${p.name}')">Défier</button>`;
+          }
+          
+          return `
+            <div class="list-item">
+              <div>
+                <span class="status-dot ${dot}"></span>
+                <strong>${p.name}</strong> <small>(${statusText})</small>
+              </div>
+              <div>${btn}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function challenge(targetName) {
+      send('challenge', { targetName });
+      showNotification(`Défi envoyé à ${targetName}...`);
+      // Also open WhatsApp if desired:
+      // const text = `Je te défie sur Découvre-moi !`;
+      // window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank'); 
+      // The specs say "via son numero whatsapp" but we don't have target's phone in lobby directly. 
+      // A realtime notification is enough since they are online in the lobby.
+    }
+
+    let currentChallenger = null;
+    function showChallengeModal(challengerName) {
+      currentChallenger = challengerName;
+      document.getElementById('challenge_text').innerText = `${challengerName} vous défie !`;
+      document.getElementById('challenge_modal').style.display = 'flex';
+    }
+    document.getElementById('btn_accept_challenge').onclick = () => {
+      document.getElementById('challenge_modal').style.display = 'none';
+      send('accept_challenge', { challengerName: currentChallenger });
+    };
+    document.getElementById('btn_reject_challenge').onclick = () => {
+      document.getElementById('challenge_modal').style.display = 'none';
+      send('reject_challenge', { challengerName: currentChallenger });
+    };
+
+    // -- GAME --
+    function renderGame() {
+      const g = currentGame;
+      const opponent = g.playerX === currentUser ? g.playerY : g.playerX;
+      document.getElementById('game_opponent').innerText = opponent;
+      
+      const board = document.getElementById('game_board');
+      let html = '';
+      
+      const myTurn = (g.turn === 'X' && g.playerX === currentUser) || (g.turn === 'Y' && g.playerY === currentUser);
+      
+      if (g.phase === 'choose') {
+        if (myTurn) {
+          html = `
+            <h3>À vous de jouer !</h3>
+            <p>Choisissez un numéro (cette action débloquera une question mystère) :</p>
+            <input type="number" id="game_number" min="1" max="1000" placeholder="Entrez un numéro">
+            <button onclick="playChoose()">Valider le choix</button>
+          `;
+        } else {
+          html = `
+            <h3>Tour de ${opponent}</h3>
+            <p>⏳ En attente du choix de ${opponent}...</p>
+          `;
+        }
+      } 
+      else if (g.phase === 'answer') {
+        if (!myTurn) {
+          html = `
+            <h3>Question choisie :</h3>
+            <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
+              <strong>${g.currentQuestion.question}</strong>
+            </div>
+            <p>Répondez à la question :</p>
+            <textarea id="game_answer" rows="4" placeholder="Votre réponse..."></textarea>
+            <button onclick="playAnswer()">Envoyer la réponse</button>
+          `;
+        } else {
+          html = `
+            <h3>Question choisie :</h3>
+            <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
+              <strong>${g.currentQuestion.question}</strong>
+            </div>
+            <p>⏳ En attente de la réponse de ${opponent}...</p>
+          `;
+        }
+      }
+      else if (g.phase === 'validate') {
+        if (myTurn) {
+          html = `
+            <h3>Réponse de ${opponent} :</h3>
+            <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px; border-left: 4px solid var(--primary);">
+              <em>"${g.currentQuestion.question}"</em><br><br>
+              <strong>${g.currentAnswer}</strong>
+            </div>
+            <button class="success" onclick="playValidate('valid')">✅ Valider (Tour suivant)</button>
+            <div class="flex-row">
+              <button class="warning" style="background:var(--warning); color:#000;" onclick="playValidate('details')">🔄 Demander plus de détails</button>
+              <button class="danger" onclick="playValidate('reject')">❌ Hors sujet</button>
+            </div>
+          `;
+        } else {
+          html = `
+            <h3>Votre réponse :</h3>
+            <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
+              <strong>${g.currentAnswer}</strong>
+            </div>
+            <p>⏳ En attente de la validation par ${opponent}...</p>
+          `;
+        }
+      }
+      
+      board.innerHTML = html;
+    }
+
+    function playChoose() {
+      const num = document.getElementById('game_number').value;
+      if (!num) return;
+      send('play_turn_choose', { gameId: currentGame.id, number: num });
+    }
+    
+    function playAnswer() {
+      const ans = document.getElementById('game_answer').value.trim();
+      if (!ans) return;
+      send('play_turn_answer', { gameId: currentGame.id, answer: ans });
+    }
+    
+    function playValidate(action) {
+      send('play_turn_validate', { gameId: currentGame.id, action });
+    }
+
+    function leaveGame() {
+      if(confirm("Voulez-vous vraiment quitter la partie en cours ?")) {
+        send('leave_game', { gameId: currentGame.id });
+        currentGame = null;
+        showView('lobby_view');
+      }
+    }
+  </script>
+</body>
+</html>
