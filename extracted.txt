@@ -1,0 +1,390 @@
+Découvre-moi *Le principe est simple :**Je choisi un numéro au hasard sans lire la question au préalable, nous découvrons ensemble la question et tu réponds à la question et vice versa !* 
+
+1. Quel est ton plus beau souvenir d'enfance ?
+
+2. Quelle qualité admires-tu le plus chez une personne ?
+
+3. Quel est ton plus grand rêve ?
+
+4. Quelle est ta plus grande peur ?
+
+5. Qu'est-ce qui te fait sourire instantanément ?
+
+6. Quel est ton plat préféré ?
+
+7. Quel pays aimerais-tu visiter ?
+
+8. Quel est ton film préféré ?
+
+9. Quel livre t'a marqué ?
+
+10. Quel est ton plus grand défaut ?
+
+11. Quelle est ta plus grande qualité ?
+
+12. Quelle valeur est non négociable pour toi ?
+
+13. Comment gères-tu les conflits ?
+
+14. Quelle est la meilleure décision de ta vie ?
+
+15. Quel talent aimerais-tu avoir ?
+
+16. Si tu pouvais changer une chose dans le monde, laquelle ?
+
+17. Quel est ton langage d'amour préféré ?
+
+18. Quelle est la plus belle surprise que tu aies reçue ?
+
+19. Quel est ton objectif cette année ?
+
+20. Que signifie réussir sa vie pour toi ?
+
+21. Quel est le plus beau compliment qu'on puisse te faire ?
+
+22. Quel est ton souvenir le plus drôle ?
+
+23. Quelle question aimerais-tu qu'on te pose plus souvent ?
+
+24. Quelle habitude aimerais-tu adopter ?
+
+25. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix.
+
+26. Quel est ton souvenir le plus drôle ?
+
+27. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu ?
+
+28. Quel est le plus beau compliment qu'on puisse te faire?
+
+29. Quelle question aimerais-tu qu'on te pose plus souvent ?
+
+30. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi ?
+
+31. Quelle question aimerais-tu qu'on te pose plus souvent ?
+
+32. Quelle habitude aimerais-tu adopter ?
+
+33. Quelle est une chose que peu de gens savent sur toi ?
+
+34. Quel est ton souvenir le plus drôle  ?
+
+35. Quel est le plus beau compliment qu'on puisse te faire ?
+
+36. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu ?
+
+40. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 2)?
+
+42. Quel est le plus beau compliment qu'on puisse te faire  (variante 4)?
+
+43. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 6)?
+
+44. Qu'attends-tu le plus d'une relation amoureuse ?
+
+45. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 3)?
+
+46. Quel est ton souvenir le plus drôle  (variante 5)?
+
+47. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 7)?
+
+48. Quelle habitude aimerais-tu adopter  (variante 3)?
+
+49. Quel est le plus beau compliment qu'on puisse te faire  (variante 5)?
+
+50. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 3)?
+
+51. Quelle est une chose que peu de gens savent sur toi  (variante 3)?
+
+52. Qu'attends-tu le plus d'une relation amoureuse  (variante 2)?
+
+53. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 8)?
+
+54. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 4)?
+
+55. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix (variante 2)?
+
+56. Quelle habitude aimerais-tu adopter  (variante 4)?
+
+57. Quelle est une chose que peu de gens savent sur toi  (variante 4)?
+
+58. Quel est ton souvenir le plus drôle  (variante 6)?
+
+59. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 9)?
+
+60. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 4)?
+
+61. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 10)?
+
+62. Quel est ton souvenir le plus drôle  (variante 7)?
+
+63. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 5)?
+
+64. Quelle habitude aimerais-tu adopter  (variante 5)?
+
+65. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix (variante 3)?
+
+66. Quel est ton plus grand défi actuellement ?
+
+67. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 11)?
+
+68. Qu'attends-tu le plus d'une relation amoureuse  (variante 3)?
+
+69. Quelle est une chose que peu de gens savent sur toi  (variante 5)?
+
+70. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 5)?
+
+71. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 12)?
+
+72. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 6)?
+
+73. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 13)?
+
+74. Quel est ton souvenir le plus drôle  (variante 8)?
+
+75. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix (variante 4)?
+
+76. Qu'attends-tu le plus d'une relation amoureuse  (variante 4)?
+
+77. Quel est le plus beau compliment qu'on puisse te faire  (variante 6)?
+
+78. Quel est ton plus grand défi actuellement  (variante 2)?
+
+79. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 14)?
+
+80. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 6)?
+
+81. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 7)?
+
+82. Quel est ton souvenir le plus drôle  (variante 9)?
+
+83. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 15)?
+
+84. Quel est le plus beau compliment qu'on puisse te faire  (variante 7)?
+
+85. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix (variante 5)?
+
+86. Quel est ton souvenir le plus drôle  (variante 10)?
+
+87. Quelle est une chose que peu de gens savent sur toi  (variante 6)?
+
+88. Quelle habitude aimerais-tu adopter  (variante 6)?
+
+89. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 16)?
+
+90. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 7)?
+
+91. Quel est le plus beau compliment qu'on puisse te faire  (variante 8)?
+
+92. Qu'attends-tu le plus d'une relation amoureuse  (variante 5)?
+
+93. Quelle est une chose que peu de gens savent sur toi  (variante 7)?
+
+94. Quel est ton souvenir le plus drôle  (variante 11)?
+
+95. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix (variante 6)?
+
+96. Quelle habitude aimerais-tu adopter  (variante 7)?
+
+97. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 17)?
+
+98. Quel est le plus beau compliment qu'on puisse te faire  (variante 9)?
+
+99. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 8)?
+
+102. Quel est ton plus grand défi actuellement  (variante 3)?
+
+103. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 19)?
+
+104. Quelle habitude aimerais-tu adopter  (variante 8)?
+
+105. Quel est le plus beau compliment qu'on puisse te faire  (variante 10)?
+
+106. Quel est ton souvenir le plus drôle  (variante 12)?
+
+107. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 20)?
+
+108. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 9)?
+
+109. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 21)?
+
+110. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 9)?
+
+111. Quelle est une chose que peu de gens savent sur toi  (variante 8)?
+
+112. Quelle habitude aimerais-tu adopter  (variante 9)?
+
+113. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 22)?
+
+114. Quel est ton plus grand défi actuellement  (variante 4)?
+
+115. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix (variante 7)?
+
+116. Qu'attends-tu le plus d'une relation amoureuse  (variante 6)?
+
+117. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 10)?
+
+118. Quel est ton souvenir le plus drôle  (variante 13)?
+
+119. Quel est le plus beau compliment qu'on puisse te faire  (variante 11)?
+
+120. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 10)?
+
+121. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 23)?
+
+122. Quel est ton souvenir le plus drôle  (variante 14)?
+
+123. Quelle est une chose que peu de gens savent sur toi  (variante 9)?
+
+124. Qu'attends-tu le plus d'une relation amoureuse  (variante 7)?
+
+125. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix (variante 8)?
+
+126. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 11)?
+
+127. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 24)?
+
+128. Quelle habitude aimerais-tu adopter  (variante 10)?
+
+129. Quelle est une chose que peu de gens savent sur toi  (variante 10)?
+
+130. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 11)?
+
+131. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 25)?
+
+132. Quel est ton plus grand défi actuellement  (variante 5)?
+
+133. Quel est le plus beau compliment qu'on puisse te faire  (variante 12)?
+
+134. Quel est ton souvenir le plus drôle  (variante 15)?
+
+135. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 12)?
+
+136. Quelle habitude aimerais-tu adopter  (variante 11)?
+
+137. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 26)?
+
+138. Quel est ton plus grand défi actuellement  (variante 6)?
+
+139. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 27)?
+
+140. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 12)?
+
+141. Quelle est une chose que peu de gens savent sur toi  (variante 11)?
+
+142. Quel est ton souvenir le plus drôle  (variante 16)?
+
+143. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 28)?
+
+144. Si tu pouvais revivre une seule journée de ta vie, laquelle choisirais-tu  (variante 13)?
+
+145. QCM : Tu choisis A) Argent B) Temps C) Santé D) Amour. Explique ton choix (variante 9)?
+
+146. Quel est ton souvenir le plus drôle  (variante 17)?
+
+147. Quel est le plus beau compliment qu'on puisse te faire  (variante 13)?
+
+148. Qu'attends-tu le plus d'une relation amoureuse  (variante 8)?
+
+149. Quelle question aimerais-tu qu'on te pose plus souvent  (variante 29)?
+
+150. QCM : Tu préfères A) Mer B) Montagne C) Campagne D) Ville ? Pourquoi  (variante 13)?
+
+1. Quelle est la chose que tu n'oserais jamais avouer à tes parents ?
+
+2. Quel est ton plus gros « red flag » en amour ?
+
+3. As-tu déjà eu un coup de cœur pour quelqu'un qui ne s'en est jamais rendu compte ?
+
+4. Quelle est la première chose que tu regardes chez une personne qui te plaît ?
+
+5. Quel est le plus beau compliment qu'on puisse te faire ?
+
+6. As-tu déjà regretté d'avoir embrassé quelqu'un ?
+
+7. Qu'est-ce qui pourrait te faire tomber amoureux(se) très rapidement ?
+
+8. As-tu déjà espionné le téléphone de quelqu'un ?
+
+9. Quelle est la pire trahison que tu pourrais pardonner ?
+
+10. Si on échangeait nos téléphones pendant une heure, serais-tu totalement serein(e) ?
+
+11. Quelle est la recherche Internet la plus embarrassante que tu aies faite ?
+
+12. Quelle est ta plus grande insécurité ?
+
+13. Quel est ton plus grand complexe physique ?
+
+14. As-tu déjà fait semblant d'aimer quelqu'un ?
+
+15. À quel moment t'es-tu senti(e) le plus beau ou la plus belle ?
+
+16. Si quelqu'un t'offrait un voyage en amoureux demain, qui emmènerais-tu ?
+
+17. Quelle qualité te fait craquer immédiatement ?
+
+18. Quel défaut trouves-tu parfois attirant ?
+
+19. Si tu pouvais lire une seule pensée dans ma tête, laquelle choisirais-tu ?
+
+20. As-tu déjà été jaloux(se) sans raison ?
+
+21. Quel est le plus gros mensonge raconté dans une relation ?
+
+22. Préfères-tu être désiré(e) pour ton physique ou ta personnalité ?
+
+23. Quel geste romantique te ferait le plus fondre ?
+
+24. Quelle est la chose la plus folle que tu pourrais faire par amour ?
+
+25. As-tu déjà imaginé un avenir avec quelqu'un dès les premiers jours ?
+
+26. Si je te proposais un rendez-vous demain, accepterais-tu ? Pourquoi ?
+
+27. Quel plus grand risque prendrais-tu pour quelqu'un que tu aimes ?
+
+28. Quelle partie de ton corps préfères-tu ?
+
+29. Quelle partie du corps trouves-tu la plus attirante chez ton partenaire ?
+
+30. Quel regard te fait perdre tes moyens ?
+
+31. As-tu déjà fait un rêve romantique ou sensuel qui t'a marqué ?
+
+32. Préfères-tu un long câlin ou un long baiser ?
+
+33. Quelle est la chose la plus romantique qu'on ait faite pour toi ?
+
+34. As-tu déjà rougi à cause d'un simple regard ?
+
+35. Quel moment romantique aimerais-tu revivre ?
+
+36. Es-tu du genre à faire le premier pas ?
+
+37. Quelle est ta plus grande peur dans une relation ?
+
+38. Si tu pouvais me poser une question à laquelle je devrais répondre honnêtement, laquelle serait-elle ?
+
+39. Si tu savais que je ne te jugerais jamais, que m'avouerais-tu ?
+
+40. Quelle est la pensée la plus inattendue que tu as déjà eue à mon sujet ?
+
+41. Comment sais-tu qu'une personne est vraiment attirée par toi ?
+
+42. Si je t'embrassais par surprise, quelle serait ta réaction ?
+
+43. Quel détail physique attire immédiatement ton attention ?
+
+44. As-tu déjà eu un faible pour quelqu'un alors que tu savais que c'était une mauvaise idée ?
+
+45. Quel est ton plus grand green flag ?
+
+46. Quelle est la chose la plus audacieuse que tu aies faite par attirance ?
+
+47. Quelle limite ne voudrais-tu jamais franchir dans une relation ?
+
+48. Sur 10, à quel point es-tu difficile à séduire ? Pourquoi ?
+
+49. Quelle est la question que tu espères secrètement que je ne choisirai jamais ?
+
+50. Quelle confidence pourrais-tu me faire que personne d'autre ne connaîtrait
+

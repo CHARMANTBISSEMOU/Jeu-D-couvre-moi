@@ -1,0 +1,15 @@
+{
+  "users": [
+    {
+      "name": "Charles",
+      "password": "Audrey",
+      "isAdmin": true
+    },
+    {
+      "name": "yves",
+      "password": "23ab5574",
+      "isAdmin": false
+    }
+  ],
+  "pendingRequests": []
+}

@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Découvre-moi",
+    "slug": "mobile-app",
+    "version": "1.0.0",
+    "owner": "charmantbissemou",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.charmantbissemou.decouvremoi",
+      "icon": "./assets/icon.png"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "314e7d08-1b77-4199-80d1-8339fd5027c8"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/314e7d08-1b77-4199-80d1-8339fd5027c8"
+    }
+  }
+}
