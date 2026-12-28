@@ -6,6 +6,11 @@ const encoder = new TextEncoder();
 const toHex = x => Array.from(new Uint8Array(x), b => b.toString(16).padStart(2, "0")).join("");
 const fromHex = s => Uint8Array.from(s.match(/../g) || [], x => parseInt(x, 16));
 const random = (size = 16) => toHex(crypto.getRandomValues(new Uint8Array(size)));
+function playerPin() {
+  let n;
+  do { n=crypto.getRandomValues(new Uint16Array(1))[0]; } while(n>=60000);
+  return String(n%10000).padStart(4,"0");
+}
 const cleanName = name => typeof name === "string" && /^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u.test(name.trim()) ? name.trim() : null;
 const safeText = (x, max) => typeof x === "string" && x.trim().length > 0 && x.trim().length <= max ? x.trim() : null;
 const same = (a,b) => { if (a.length !== b.length) return false; let d=0; for (let i=0;i<a.length;i++) d |= a.charCodeAt(i)^b.charCodeAt(i); return d===0; };
@@ -116,8 +121,14 @@ export class GameHub extends DurableObject {
     if(!user&&name===adminName&&typeof this.env.ADMIN_PASSWORD==="string"&&this.env.ADMIN_PASSWORD.length>=16&&same(password,this.env.ADMIN_PASSWORD)){
       user={name,isAdmin:true,epoch:0,...await passwordHash(password)};this.put("user",name,user);
     }
+    // Short player codes have a durable, account-specific daily limit in addition to the IP limit.
+    if(user?.pin && !this.rate("pin:"+name,10,86400000))return null;
     const hashed=await passwordHash(password,user?.salt||"00000000000000000000000000000000");
-    return user&&same(user.hash,hashed.hash)?user:null;
+    if(user&&same(user.hash,hashed.hash)){
+      if(user.pin)this.sql.exec("DELETE FROM rate WHERE key=?","pin:"+name);
+      return user;
+    }
+    return null;
   }
   sendLogin(ws,user) {
     this.send(ws,{type:"login_success",name:user.name,isAdmin:user.isAdmin});
@@ -261,23 +272,28 @@ export class GameHub extends DurableObject {
     if(type.startsWith("admin_")) {
       if(!user.isAdmin)return this.err(ws,"Action réservée à l’administrateur.");
       if(type==="admin_create_user"){
-        const playerName=cleanName(d.name),password=safeText(d.password,128);
-        if(!playerName||!password||password.length<8)return this.err(ws,"Nom valide et mot de passe de 8 caractères minimum requis.");
+        const playerName=cleanName(d.name);
+        const password=d.password===undefined?playerPin():safeText(d.password,128);
+        const pin=typeof password==="string"&&/^\d{4}$/.test(password);
+        if(!playerName||!password||(!pin&&password.length<8))return this.err(ws,"Nom valide et code de 4 chiffres requis.");
         if(playerName.toLowerCase()===(this.env.ADMIN_NAME||"Charles").toLowerCase()||this.all("user").some(u=>u.name.toLowerCase()===playerName.toLowerCase()))return this.err(ws,"Ce nom est déjà utilisé.");
-        const record={name:playerName,isAdmin:false,epoch:0,...await passwordHash(password)};
+        const record={name:playerName,isAdmin:false,pin,epoch:0,...await passwordHash(password)};
         this.ctx.storage.transactionSync(()=>{
           this.put("user",playerName,record);
           for(const req of this.all("request"))if(req.name.toLowerCase()===playerName.toLowerCase())this.remove("request",req.id);
         });
-        this.send(ws,{type:"admin_user_created",name:playerName});this.admin();this.lobby();
+        this.send(ws,{type:"admin_user_created",name:playerName});if(pin)this.send(ws,{type:"admin_password_show",name:playerName,password});this.admin();this.lobby();
       } else if(type==="admin_approve") {
         const req=this.get("request",d.id);if(!req||this.get("user",req.name))return this.err(ws,"Demande introuvable.");
-        const password=random(12);this.put("user",req.name,{name:req.name,isAdmin:false,epoch:0,...await passwordHash(password)});
+        const password=playerPin();this.put("user",req.name,{name:req.name,isAdmin:false,pin:true,epoch:0,...await passwordHash(password)});
         this.remove("request",req.id);this.send(ws,{type:"admin_password_show",name:req.name,password});this.admin();this.lobby();
       } else if(type==="admin_reject") { this.remove("request",d.id);this.admin(); }
       else if(type==="admin_reset_password") {
         const u=this.get("user",d.name);if(!u||u.isAdmin)return this.err(ws,"Compte introuvable.");
-        const password=random(12);this.put("user",u.name,{...u,epoch:(u.epoch||0)+1,...await passwordHash(password)});
+        let password;
+        do{password=playerPin();}while(u.pin&&same((await passwordHash(password,u.salt)).hash,u.hash));
+        this.put("user",u.name,{...u,pin:true,epoch:(u.epoch||0)+1,...await passwordHash(password)});
+        this.sql.exec("DELETE FROM rate WHERE key IN (?,?)","pin:"+u.name,"login-name:"+u.name);
         this.sql.exec("DELETE FROM sessions WHERE name=?",u.name);this.invalidate(u.name);this.send(ws,{type:"admin_password_show",name:u.name,password});this.admin();this.lobby();
       } else if(type==="admin_change_own_password") {
         const current=safeText(d.currentPassword,128), next=safeText(d.newPassword,128);

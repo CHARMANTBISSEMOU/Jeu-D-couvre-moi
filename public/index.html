@@ -117,12 +117,12 @@
     }
     
     /* Modal Challenge */
-    #challenge_modal {
+    #challenge_modal, #player_code_modal {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.8);
       display: none; justify-content: center; align-items: center; z-index: 999;
     }
-    #challenge_modal .card { width: 90%; max-width: 400px; text-align: center; }
+    #challenge_modal .card, #player_code_modal .card { width: 90%; max-width: 400px; text-align: center; }
   </style>
 </head>
 <body>
@@ -138,6 +138,16 @@
     </div>
   </div>
 
+  <div id="player_code_modal" role="dialog" aria-modal="true" aria-labelledby="player_code_title">
+    <div class="card">
+      <h2 id="player_code_title">Code du joueur</h2>
+      <p>Copiez le code et transmettez-le au joueur en privé. Il ne sera plus affiché après fermeture.</p>
+      <input id="player_code_value" type="text" readonly aria-label="Code de connexion" style="text-align:center;font-size:2rem;letter-spacing:.35em;" autocomplete="off">
+      <button id="btn_copy_player_code" onclick="copyPlayerCode()">Copier le code</button>
+      <button class="outline" onclick="closePlayerCode()">Fermer</button>
+    </div>
+  </div>
+
   <div class="container">
     
     <!-- LOGIN VIEW -->
@@ -146,7 +156,7 @@
         <h1 style="text-align: center; color: var(--primary);">Découvre-moi</h1>
         <p style="text-align: center;">Connectez-vous pour jouer.</p>
         <input type="text" id="login_name" placeholder="Prénom" autocomplete="username">
-        <input type="password" id="login_password" placeholder="Mot de passe" autocomplete="current-password">
+        <input type="password" id="login_password" placeholder="Code à 4 chiffres ou mot de passe" autocomplete="current-password">
         <button id="login_button" onclick="login()">Se connecter</button>
         <p style="font-size: 0.9em; text-align:center;">Votre session est conservée sur cet appareil et renouvelée à chaque ouverture.</p>
         <p style="text-align: center; margin-top: 20px;">
@@ -198,7 +208,7 @@
         <details>
           <summary>Ajouter un joueur</summary>
           <input type="text" id="admin_player_name" placeholder="Prénom du joueur" autocomplete="off">
-          <input type="password" id="admin_player_password" placeholder="Mot de passe (8 caractères minimum)" autocomplete="new-password" minlength="8">
+          <p>Un code à 4 chiffres sera généré automatiquement.</p>
           <button onclick="createPlayer()">Créer le compte joueur</button>
         </details>
         <div id="admin_users_list"></div>
@@ -259,6 +269,7 @@
       currentUser=null;isAdmin=false;currentGame=null;
       document.getElementById('btn_go_admin').style.display='none';
       document.getElementById('challenge_modal').style.display='none';
+      closePlayerCode();
     }
     function closeSocket(){
       const old=ws;ws=null;
@@ -367,11 +378,10 @@
           break;
         case 'admin_user_created':
           document.getElementById('admin_player_name').value='';
-          document.getElementById('admin_player_password').value='';
           showNotification('Compte joueur créé : '+data.name);
           break;
         case 'admin_password_show':
-          alert(`Nouveau mot de passe pour ${data.name} : ${data.password}\nVeuillez le noter, il ne sera plus affiché.`);
+          if(isAdmin) showPlayerCode(data.name,data.password);
           break;
         case 'challenge_received':
           showChallengeModal(data.challenge);
@@ -420,9 +430,34 @@
     function createPlayer(){
       if(!isAdmin)return;
       const name=document.getElementById('admin_player_name').value.trim();
-      const password=document.getElementById('admin_player_password').value.trim();
-      if(!name||password.length<8)return showNotification("Renseignez le prénom et un mot de passe d’au moins 8 caractères.");
-      send('admin_create_user',{name,password});
+      if(!name)return showNotification("Renseignez le prénom du joueur.");
+      send('admin_create_user',{name});
+    }
+    function showPlayerCode(name,code){
+      document.getElementById('player_code_title').textContent='Code de '+name;
+      document.getElementById('player_code_value').value=code;
+      document.getElementById('btn_copy_player_code').textContent='Copier le code';
+      document.getElementById('player_code_modal').style.display='flex';
+    }
+    function closePlayerCode(){
+      document.getElementById('player_code_value').value='';
+      document.getElementById('player_code_modal').style.display='none';
+    }
+    async function copyPlayerCode(){
+      if(!isAdmin)return;
+      const field=document.getElementById('player_code_value');
+      if(!field.value)return;
+      try {
+        await navigator.clipboard.writeText(field.value);
+      } catch {
+        field.focus();field.select();field.setSelectionRange(0,field.value.length);
+        if(!document.execCommand('copy'))return showNotification('Code sélectionné. Utilisez Copier.');
+      }
+      document.getElementById('btn_copy_player_code').textContent='✓ Copié';
+    }
+    function resetPlayerCode(name) {
+      if(confirm('Générer un nouveau code pour '+name+' ? L’ancien code et ses sessions ne fonctionneront plus.'))
+        send('admin_reset_password',{name});
     }
     function changeAdminPassword() {
       if(!isAdmin) return;
@@ -478,7 +513,7 @@
         <div class="list-item">
           <div>${escapeHTML(u.name)}</div>
           <div>
-            <button class="outline" style="padding:5px; width:auto;" onclick="send('admin_reset_password', {name:'${escapeHTML(u.name)}'})">Reset MDP</button>
+            <button class="outline" style="padding:5px; width:auto;" onclick="resetPlayerCode('${escapeHTML(u.name)}')">Nouveau code</button>
             <button class="danger" style="padding:5px; width:auto;" onclick="send('admin_delete_user', {name:'${escapeHTML(u.name)}'})">Supprimer</button>
           </div>
         </div>

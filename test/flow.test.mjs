@@ -57,6 +57,7 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
       await c.next('request_success');const r=await admin.next('admin_update',m=>m.pendingRequests.some(r=>r.name===name));
       admin.send('admin_approve',{id:r.pendingRequests.find(r=>r.name===name).id});
       creds[name]=(await admin.next('admin_password_show',m=>m.name===name)).password;
+      assert.match(creds[name],/^\d{4}$/);
       await login(c,name,creds[name]);
     }
     const [_,alice,bob,intrus]=clients;
@@ -174,4 +175,35 @@ test('persistent browser cookie restores account after restart, and logout revok
    const staleDevice=await client(deviceCookie);clients.push(staleDevice);await staleDevice.next('session_missing');
    const sameDevice=await client(otherCookie);clients.push(sameDevice);await sameDevice.next('login_success');
  } finally{for(const c of clients){try{c.close();}catch{}}await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('four-digit player codes: generate, copy control, reset, admin separation and throttling', {timeout:90000}, async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'decouvre-pin-'));let proc;let clients=[];
+  async function open(){const c=await client();clients.push(c);return c;}
+  try{
+    proc=await start(dir);
+    const admin=await open();await login(admin,'Charles',password);
+    admin.send('admin_create_user',{name:'PinPlayer'});
+    await admin.next('admin_user_created',m=>m.name==='PinPlayer');
+    const initial=(await admin.next('admin_password_show',m=>m.name==='PinPlayer')).password;
+    assert.match(initial,/^\d{4}$/);
+    const player=await open();await login(player,'PinPlayer',initial);
+    player.send('admin_reset_password',{name:'PinPlayer'});await player.next('error');
+    admin.send('admin_reset_password',{name:'Charles'});await admin.next('error');
+    admin.send('admin_reset_password',{name:'PinPlayer'});
+    const next=(await admin.next('admin_password_show',m=>m.name==='PinPlayer')).password;
+    assert.match(next,/^\d{4}$/);assert.notEqual(next,initial);
+    const fresh=await open();await login(fresh,'PinPlayer',next);
+    const guessed=next==='0000'?'0001':'0000';
+    // 10 wrong attempts exhaust the same account regardless of connection path.
+    for(let i=0;i<10;i++){const c=await open();c.send('login',{name:'PinPlayer',password:guessed});await c.next('login_error');}
+    const blocked=await open();blocked.send('login',{name:'PinPlayer',password:next});await blocked.next('login_error');
+    admin.send('admin_reset_password',{name:'PinPlayer'});
+    const reset=(await admin.next('admin_password_show',m=>m.name==='PinPlayer')).password;
+    const unlocked=await open();await login(unlocked,'PinPlayer',reset);
+    const page=await (await request('/')).text();
+    assert.match(page,/id="btn_copy_player_code"/);
+    assert.match(page,/navigator\.clipboard\.writeText\(field\.value\)/);
+    assert.match(page,/resetPlayerCode/);
+  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
