@@ -270,9 +270,9 @@ test('mirror, dodge, private rating and player feedback persist and enforce part
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
 
-test('Vieux Sage: only after both consents, exact score never transmitted, generated commentary delivered', {timeout:90000},async()=>{
+test('Vieux Sage: both updated consents, exact score and roles used privately, personalized commentary delivered', {timeout:90000},async()=>{
  const source=workerSource.replace('sageProvider(){return this.env.AI?', 'sageProvider(){return true?')
-    .replace('await this.env.AI.run(', 'await (async (model,input)=>{const data=JSON.parse(input.messages[1].content);if(Object.keys(data).sort().join(",")!=="question,reponse,ressenti"||data.ressenti!=="plutôt satisfait")throw Error("unexpected payload");return {response:"Prenez le temps de vous écouter."};})(');
+    .replace('await this.env.AI.run(', 'await (async (model,input)=>{const data=JSON.parse(input.messages[1].content);if(!data.question||data.personneQuiInterrogeEtEvalue!=="TestSage"||data.personneQuiRepond!=="Charles"||data.noteSur5!==1||data.commentaireEvaluateur!=="Je pensais que la confiance était plus importante."||data.reponse!=="Réponse fictive différente")throw Error("unexpected payload");return {response:"TestSage, la réponse de Charles semble ne pas correspondre à tes attentes. Charles, qu’entends-tu par cette réponse ?"};})(');
  const built=await build({stdin:{contents:source,resolveDir:join(root,'src'),sourcefile:'worker-stub-ai.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
  const dir=await mkdtemp(join(tmpdir(),'decouvre-sage-'));let proc,clients=[];
  async function open(){const c=await client();clients.push(c);return c;}
@@ -283,16 +283,20 @@ test('Vieux Sage: only after both consents, exact score never transmitted, gener
    const b=await open();await login(b,'TestSage',pin);
    a.send('challenge',{targetName:'TestSage'});const c=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:c.id});
    const g=(await a.next('game_state')).state;await b.next('game_state');assert.equal(g.sageProvider,'Cloudflare');
-   a.send('sage_consent',{gameId:g.id,enabled:true});await a.next('sage_preferences');await b.next('sage_preferences');
+   a.send('sage_consent',{gameId:g.id,enabled:true});await a.next('game_error');
+   a.send('sage_consent',{gameId:g.id,enabled:true,version:2});await a.next('sage_preferences');await b.next('sage_preferences');
    a.send('play_turn_choose',{gameId:g.id,number:1});await b.next('game_state',m=>m.state.phase==='answer');
    b.send('play_turn_answer',{gameId:g.id,answer:'Exemple fictif'});await a.next('game_state',m=>m.state.phase==='validate');
    a.send('play_turn_validate',{gameId:g.id,action:'valid',score:5});
    const without=(await a.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='Y')).state;assert.equal(without.sagePending,false);assert.equal(without.lastAIComment,null);
-   b.send('sage_consent',{gameId:g.id,enabled:true});await b.next('sage_preferences',m=>m.consent.X&&m.consent.Y);
+   b.send('sage_consent',{gameId:g.id,enabled:true,version:2});await b.next('sage_preferences',m=>m.consent.X&&m.consent.Y);
    b.send('play_turn_choose',{gameId:g.id,number:1});await a.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='Y');
    a.send('play_turn_answer',{gameId:g.id,answer:'Réponse fictive différente'});await b.next('game_state',m=>m.state.currentAnswer==='Réponse fictive différente');
-   b.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});
-   const sage=await a.next('sage_update');assert.equal(sage.comment,'Prenez le temps de vous écouter.');assert.equal(sage.pending,false);
+   b.send('play_turn_validate',{gameId:g.id,action:'valid',score:1,feedbackText:'Je pensais que la confiance était plus importante.'});
+   const view=(await a.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='X')).state;
+   assert.equal(view.score,undefined);assert.equal(view.evaluations,undefined);assert.equal(view.noteSur5,undefined);
+   const sage=await a.next('sage_update');assert.match(sage.comment,/TestSage,.*Charles/);assert.equal(sage.pending,false);
+   assert.equal((await b.next('sage_update')).comment,sage.comment);
    b.send('sage_consent',{gameId:g.id,enabled:false});assert.equal((await a.next('sage_preferences',m=>!m.consent.Y)).consent.Y,false);
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
@@ -341,4 +345,18 @@ test('practical question bank migration retains current game and customized ques
    b2.send('play_turn_choose',{gameId:g.id,number:1});const next=(await renewed.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='Y')).state.currentQuestion;assert.ok(next.id>=30001||next.question===custom[0].question);
    for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);const again=await open();await login(again,'Charles',password);assert.equal((await again.next('admin_update')).questions.length,301);
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('night-sky Sage appears above the next question, with live orb and renewed consent',async()=>{
+ const vm=await import('node:vm');
+ assert.ok(html.indexOf('id="sage_card"')<html.indexOf('id="game_board"'));
+ assert.match(html,/sage-orb/);assert.match(html,/role="status" aria-live="polite"/);
+ const fields=new Map();const document={getElementById:id=>{if(!fields.has(id))fields.set(id,{dataset:{},open:false});return fields.get(id);}};
+ const context=vm.createContext({document,currentUser:'Charles',currentGame:{playerX:'Charles',playerY:'TestSage',sageConfigured:true,sageProvider:'Cloudflare',sageConsent:{X:false,Y:false}}});
+ vm.runInContext(html.slice(html.indexOf('    function renderSage()'),html.indexOf('    function toggleSage()')),context);
+ vm.runInContext('renderSage()',context);assert.equal(fields.get('sage_privacy').open,true);assert.equal(fields.get('sage_orb').dataset.state,'idle');
+ vm.runInContext('currentGame.sageConsent={X:true,Y:true};currentGame.sagePending=true;renderSage()',context);
+ assert.equal(fields.get('sage_orb').dataset.state,'pending');
+ vm.runInContext('currentGame.sagePending=false;currentGame.lastAIComment="Charles, je vous écoute.";renderSage()',context);
+ assert.equal(fields.get('sage_orb').dataset.state,'ready');assert.match(fields.get('sage_comment').textContent,/Charles/);
 });

@@ -107,6 +107,23 @@
     .nav-actions button {flex:1 1 130px;width:auto;margin:0;padding:12px 10px;min-height:44px;}
     @media(max-width:360px){.container{padding:12px;}.nav-actions button{flex-basis:120px;}}
     
+    .sage-night {position:relative;overflow:hidden;background:radial-gradient(ellipse at 96% 0%,#263a70 0%,transparent 55%),linear-gradient(145deg,#101c3b,#090f26);border:1px solid #42568a;box-shadow:0 8px 28px #02041155;padding:20px;}
+    .sage-night::before {content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(circle at 10% 22%,#b5d6ff 0 1px,transparent 1.8px),radial-gradient(circle at 78% 13%,#c7d6ff 0 1px,transparent 1.7px),radial-gradient(circle at 92% 52%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 63% 86%,#b5d6ff 0 1px,transparent 1.8px),radial-gradient(circle at 23% 92%,#9daaff 0 1px,transparent 1.7px);}
+    .sage-night>* {position:relative;}
+    .sage-title {display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+    .sage-title h3 {margin:0;color:#f1f4ff;font-size:1.12rem;letter-spacing:.02em;}
+    .sage-orb {flex:0 0 38px;height:38px;border-radius:50%;background:radial-gradient(circle at 34% 26%,#dbe9ff,#7396d5 35%,#344b91 69%,#15234c 100%);border:1px solid #a8c3fb;box-shadow:0 0 16px #7198f36a;}
+    .sage-orb[data-state="pending"] {animation:sagePulse 1.4s ease-in-out infinite;background:radial-gradient(circle at 34% 26%,#fff,#9bcaff 30%,#526fff 67%,#172e72);}
+    .sage-orb[data-state="ready"] {background:radial-gradient(circle at 34% 26%,#fff,#a7f3e3 30%,#328a9c 67%,#173950);box-shadow:0 0 19px #67d9f477;}
+    .sage-orb[data-state="idle"] {opacity:.65;}
+    @keyframes sagePulse {50%{box-shadow:0 0 28px #8cbeffb0;transform:scale(1.08);}}
+    @media(prefers-reduced-motion:reduce){.sage-orb[data-state="pending"]{animation:none;}}
+    .sage-indicator {display:block;color:#afc5f3;font-size:.78rem;margin-top:4px;}
+    .sage-sparkles {margin-left:auto;color:#e3d4a7;font-size:1.35rem;white-space:nowrap;}
+    #sage_comment {font-size:1.02rem;color:#f2f5ff;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:0 0 10px;}
+    .sage-night .sage-status,.sage-night details p {color:#bfcce7;font-size:.85rem;}
+    .sage-night details {border-top:1px solid #7189be44;padding-top:10px;color:#d3dfff;font-size:.85rem;}
+    .sage-night details button {margin-top:8px;border-color:#9bb8fa;color:#dbe8ff;}
     #notification {
       position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
       background: #333; padding: 15px 25px; border-radius: 30px;
@@ -253,20 +270,24 @@
     <div id="game_view" class="view">
       <h2 style="color: var(--primary);">Partie contre <span id="game_opponent"></span></h2>
       <div class="nav-actions"><button class="outline" onclick="goToLobby()">← Lobby (garder la partie)</button></div>
-      <div class="card" id="game_board">
-        <!-- Dynamic game content goes here -->
-      </div>
+      <section class="card sage-night" id="sage_card" aria-label="Le Vieux Sage">
+        <div class="sage-title">
+          <span class="sage-orb" id="sage_orb" aria-hidden="true"></span>
+          <div><h3>Le Vieux Sage</h3><span id="sage_indicator" class="sage-indicator">En attente</span></div>
+          <span class="sage-sparkles" aria-hidden="true">✦ · ✧</span>
+        </div>
+        <p id="sage_comment" role="status" aria-live="polite"></p>
+        <p id="sage_status" class="sage-status"></p>
+        <details id="sage_privacy"><summary>Analyse IA et confidentialité</summary>
+          <p>Avec l’accord des deux joueurs, le fournisseur affiché reçoit leurs noms de jeu, la question, la réponse, la note exacte sur 5 et le commentaire facultatif, afin de mieux interpréter l’échange. Le commentaire IA est visible par vous deux : il peut refléter la satisfaction ou la déception, mais ne doit pas dévoiler la note exacte. Vous pouvez continuer sans IA.</p>
+          <button class="outline" id="sage_consent_button" onclick="toggleSage()">Autoriser l’analyse personnalisée</button>
+        </details>
+      </section>
       <div class="card" id="player_comment_card" style="display:none">
         <h3>Commentaire du partenaire</h3><p id="player_comment_text"></p>
       </div>
-      <div class="card" id="sage_card">
-        <h3>Le Vieux Sage</h3>
-        <p id="sage_status"></p>
-        <p id="sage_comment" style="white-space:pre-wrap;"></p>
-        <details><summary>Analyse IA et confidentialité</summary>
-          <p>Si vous acceptez tous les deux, les questions, réponses et le ressenti général de l’évaluation sont envoyés au fournisseur affiché ci-dessus pour générer les commentaires. La note exacte et les noms ne sont pas transmis. Vous pouvez continuer sans IA.</p>
-          <button class="outline" id="sage_consent_button" onclick="toggleSage()">Autoriser l’analyse IA</button>
-        </details>
+      <div class="card" id="game_board">
+        <!-- Dynamic game content goes here -->
       </div>
       <button class="danger" onclick="leaveGame()">Quitter la partie</button>
     </div>
@@ -749,14 +770,21 @@
       if(!currentGame)return;
       const g=currentGame,side=currentUser===g.playerX?'X':'Y',consent=g.sageConsent||{};
       document.getElementById('sage_status').textContent=!g.sageConfigured?'IA non configurée : le jeu continue normalement.':consent.X&&consent.Y?'Analyse IA ('+g.sageProvider+') autorisée par les deux joueurs.':consent[side]?'Analyse IA ('+g.sageProvider+') : en attente de l’accord de votre partenaire.':'Analyse IA facultative via '+g.sageProvider+'.';
-      document.getElementById('sage_comment').textContent=g.lastAIComment||'';
-      const btn=document.getElementById('sage_consent_button');btn.disabled=!g.sageConfigured&&!consent[side];btn.textContent=consent[side]?'Retirer mon accord':'Autoriser l’analyse IA';
+      const agreed=consent.X&&consent.Y;
+      const pending=Boolean(g.sagePending&&agreed);
+      document.getElementById('sage_comment').textContent=pending?'J’écoute vos échanges et prépare mon analyse…':g.lastAIComment||'Après une réponse évaluée, je vous aiderai à mieux comprendre votre échange.';
+      const state=pending?'pending':g.lastAIComment&&agreed?'ready':'idle';
+      document.getElementById('sage_orb').dataset.state=state;
+      document.getElementById('sage_indicator').textContent=state==='pending'?'Analyse en cours':state==='ready'?'Commentaire disponible':agreed?'À votre écoute':'En attente de l’accord';
+      const privacy=document.getElementById('sage_privacy');
+      if(!consent[side]&&g.sageConfigured)privacy.open=true;
+      const btn=document.getElementById('sage_consent_button');btn.disabled=!g.sageConfigured&&!consent[side];btn.textContent=consent[side]?'Retirer mon accord':'Autoriser l’analyse personnalisée';
     }
     function toggleSage(){
       const side=currentUser===currentGame.playerX?'X':'Y';
       const enabled=!currentGame.sageConsent?.[side];
-      if(enabled&&!confirm("Autorisez-vous l’envoi de vos questions et réponses à "+currentGame.sageProvider+" pour l’interprétation du Vieux Sage ?"))return;
-      send('sage_consent',{gameId:currentGame.id,enabled});
+      if(enabled&&!confirm("Autorisez-vous "+currentGame.sageProvider+" à traiter vos noms de jeu, questions, réponses, notes exactes sur 5 et commentaires pour personnaliser le Vieux Sage ? Sa réponse partagée peut refléter votre ressenti sans afficher la note exacte."))return;
+      send('sage_consent',{gameId:currentGame.id,enabled,version:2});
     }
 
     function leaveGame() {
