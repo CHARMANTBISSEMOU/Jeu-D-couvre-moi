@@ -9,7 +9,7 @@ const root=process.cwd(), url='http://localhost';
 const password='StrictlyFictitiousTestOnly!123456';
 const bundle=await build({entryPoints:['src/worker.js'],bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
 const html=await readFile(join(root,'public/index.html'),'utf8');
-const activeQuestions=JSON.parse(await readFile(join(root,'src/couple-questions.json'),'utf8'));
+const activeQuestions=JSON.parse(await readFile(join(root,'src/couple-questions-real.json'),'utf8'));
 const workerSource=await readFile(join(root,'src/worker.js'),'utf8');
 const legacyStart=workerSource.indexOf('    if(!this.get("meta","couple_questions_v1"))');
 const legacyEnd=workerSource.indexOf('\n  }\n  get(kind,id)',legacyStart);
@@ -132,7 +132,7 @@ test('legacy bank migration preserves custom questions, accounts and active game
    for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
    const updated=await client();clients.push(updated);await login(updated,'Charles',password);
    const bank=(await updated.next('admin_update')).questions;assert.equal(bank.length,301);
-   assert.equal(bank.filter(q=>q.id>=10001).length,activeQuestions.length);
+   assert.equal(bank.filter(q=>q.id>=30001).length,activeQuestions.length);
    assert.ok(bank.some(q=>q.question===edited[0].question));
    assert.ok(!bank.some(q=>q.question===legacy[1].question));
    const saved=(await updated.next('user_data')).games[0];
@@ -315,4 +315,30 @@ test('browser navigation resumes server-side active game after a fresh page, inc
  feed({type:'login_success',name:'Player',isAdmin:false});feed({type:'user_data',games:[{id:'player-game'}]});
  assert.equal(views.at(-1),'game_view');assert.equal(rendered.at(-1),'player-game');assert.equal(fields.get('btn_go_admin').style.display,'none');
  assert.match(html,/class="nav-actions"/);assert.doesNotMatch(html,/float: right; margin-top: -/);
+});
+
+test('practical question bank migration retains current game and customized questions, replaces 300 defaults once', {timeout:90000},async()=>{
+ const startV2=workerSource.indexOf('    if(!this.get("meta","couple_questions_real_v2"))');
+ const endV2=workerSource.indexOf('\n  }\n  get(kind,id)',startV2);
+ assert.ok(startV2>0&&endV2>startV2);
+ const v1Source=workerSource.slice(0,startV2)+'    const edited=this.get("question",10001);if(edited)this.put("question",10001,{...edited,question:"Question personnelle de recette à conserver ?"});' +workerSource.slice(endV2);
+ const v1Build=await build({stdin:{contents:v1Source,resolveDir:join(root,'src'),sourcefile:'worker-v1.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-questions-v2-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   proc=await start(dir,v1Build.outputFiles[0].text);
+   const a=await open();await login(a,'Charles',password);const old=(await a.next('admin_update')).questions;assert.equal(old.length,300);
+   const custom=old.filter(q=>q.question==='Question personnelle de recette à conserver ?');assert.equal(custom.length,1);
+   a.send('admin_create_user',{name:'TestV2'});await a.next('admin_user_created');const pin=(await a.next('admin_password_show')).password;
+   const b=await open();await login(b,'TestV2',pin);a.send('challenge',{targetName:'TestV2'});const c=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:c.id});
+   const g=(await a.next('game_state')).state;a.send('play_turn_choose',{gameId:g.id,number:1});const question=(await a.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
+   const renewed=await open();await login(renewed,'Charles',password);const bank=(await renewed.next('admin_update')).questions;
+   assert.equal(bank.length,301);assert.equal(bank.filter(q=>activeQuestions.some(x=>q.id===x.id&&q.question===x.question)).length,300);assert.ok(bank.some(q=>q.question===custom[0].question));assert.ok(!bank.some(q=>q.question===old[1].question));
+   const saved=(await renewed.next('user_data')).games[0];assert.deepEqual(saved.currentQuestion,question);
+   const b2=await open();await login(b2,'TestV2',pin);b2.send('play_turn_answer',{gameId:g.id,answer:'Fictif'});await renewed.next('game_state',m=>m.state.phase==='validate');renewed.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});
+   await b2.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='Y');
+   b2.send('play_turn_choose',{gameId:g.id,number:1});const next=(await renewed.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='Y')).state.currentQuestion;assert.ok(next.id>=30001||next.question===custom[0].question);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);const again=await open();await login(again,'Charles',password);assert.equal((await again.next('admin_update')).questions.length,301);
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });

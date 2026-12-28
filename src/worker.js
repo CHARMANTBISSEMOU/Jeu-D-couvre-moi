@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import seedQuestions from "./questions.json";
 import coupleQuestions from "./couple-questions.json";
+import realCoupleQuestions from "./couple-questions-real.json";
 
 const encoder = new TextEncoder();
 const toHex = x => Array.from(new Uint8Array(x), b => b.toString(16).padStart(2, "0")).join("");
@@ -91,6 +92,27 @@ export class GameHub extends DurableObject {
         }
         this.put("meta","seeded",true);
         this.put("meta","couple_questions_v1",true);
+      });
+    }
+    if(!this.get("meta","couple_questions_real_v2")){
+      this.ctx.storage.transactionSync(()=>{
+        // Retire only unchanged v1 questions. Preserve custom edits and embedded current questions.
+        for(const prior of coupleQuestions){
+          const existing=this.get("question",prior.id);
+          if(existing?.question===prior.question&&existing.theme===prior.theme){
+            this.put("question_archive",prior.id,existing);this.remove("question",prior.id);
+          }
+        }
+        const used=new Set(this.all("question").map(q=>q.id));
+        const texts=new Set(this.all("question").map(q=>q.question.trim().toLocaleLowerCase("fr")));
+        let spare=40000;
+        for(const q of realCoupleQuestions){
+          if(texts.has(q.question.trim().toLocaleLowerCase("fr")))continue;
+          let id=q.id;
+          if(used.has(id)){while(used.has(spare))spare++;id=spare++;}
+          this.put("question",id,{...q,id});used.add(id);texts.add(q.question.trim().toLocaleLowerCase("fr"));
+        }
+        this.put("meta","couple_questions_real_v2",true);
       });
     }
   }

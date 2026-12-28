@@ -1,0 +1,1802 @@
+[
+  {
+    "id": 30001,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Tu te souviens de ce que tu portais le jour où on s'est rencontrés ?"
+  },
+  {
+    "id": 30002,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quand est-ce que tu as commencé à me considérer comme ton partenaire ?"
+  },
+  {
+    "id": 30003,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quel message de moi t'a marqué au début de notre relation ?"
+  },
+  {
+    "id": 30004,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quelle sortie passée avec moi aimerais-tu refaire ?"
+  },
+  {
+    "id": 30005,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quelle est la dernière chose que j'ai faite qui t'a vraiment surpris ?"
+  },
+  {
+    "id": 30006,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quel est le plus beau souvenir que tu as de nous deux ?"
+  },
+  {
+    "id": 30007,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quelle habitude de nos débuts aimerais-tu retrouver ?"
+  },
+  {
+    "id": 30008,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quand as-tu eu le sentiment que je tenais vraiment à toi ?"
+  },
+  {
+    "id": 30009,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quel moment où nous avons beaucoup ri te revient en tête ?"
+  },
+  {
+    "id": 30010,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quel détail de notre premier rendez-vous te reste en mémoire ?"
+  },
+  {
+    "id": 30011,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quelle chanson te rappelle un moment passé ensemble ?"
+  },
+  {
+    "id": 30012,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quelle photo de nous deux a le plus de valeur pour toi ?"
+  },
+  {
+    "id": 30013,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quel cadeau que je t'ai offert t'a le plus touché ?"
+  },
+  {
+    "id": 30014,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "À qui as-tu parlé de moi en premier ?"
+  },
+  {
+    "id": 30015,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quelle difficulté avons-nous déjà surmontée ensemble ?"
+  },
+  {
+    "id": 30016,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quel endroit te rappelle notre histoire ?"
+  },
+  {
+    "id": 30017,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quand as-tu été particulièrement fier de moi ?"
+  },
+  {
+    "id": 30018,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quelle petite attention de moi t'a marqué récemment ?"
+  },
+  {
+    "id": 30019,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui a le plus changé entre nous depuis nos débuts ?"
+  },
+  {
+    "id": 30020,
+    "theme": "Nos souvenirs",
+    "context": "couple_etabli",
+    "question": "Quelle date de notre histoire te tient le plus à cœur ?"
+  },
+  {
+    "id": 30021,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Quand tu reçois un message de moi le matin, est-ce important pour toi ?"
+  },
+  {
+    "id": 30022,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Si je rentre fatigué, préfères-tu que je t'écrive ou que je t'appelle ?"
+  },
+  {
+    "id": 30023,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui te fait plaisir que je fasse spontanément pour toi ?"
+  },
+  {
+    "id": 30024,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Est-ce que je te dis assez souvent que je t'aime ?"
+  },
+  {
+    "id": 30025,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Quel petit geste veux-tu que je fasse quand on se retrouve ?"
+  },
+  {
+    "id": 30026,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Pour te faire plaisir, quel repas devrais-je te préparer ou t'offrir ?"
+  },
+  {
+    "id": 30027,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Préféres-tu un cadeau surprise ou une sortie choisie ensemble ?"
+  },
+  {
+    "id": 30028,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Quel surnom affectueux préfères-tu que j'utilise pour toi ?"
+  },
+  {
+    "id": 30029,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Aimes-tu que je te tienne la main quand on marche ensemble ?"
+  },
+  {
+    "id": 30030,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Quand je réussis quelque chose, comment aimerais-tu que je le partage avec toi ?"
+  },
+  {
+    "id": 30031,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Quand tu réussis quelque chose, comment veux-tu que je te félicite ?"
+  },
+  {
+    "id": 30032,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Est-ce que tu préfères les longs messages d'amour ou quelques mots régulièrement ?"
+  },
+  {
+    "id": 30033,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Que pourrais-je faire de plus pour que tu te sentes important pour moi ?"
+  },
+  {
+    "id": 30034,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Si tu passes une mauvaise journée, quelle attention te remonterait le moral ?"
+  },
+  {
+    "id": 30035,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Aimes-tu que je te fasse des surprises ou que je te prévienne ?"
+  },
+  {
+    "id": 30036,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Quelle attention aimerais-tu recevoir sans avoir à la demander ?"
+  },
+  {
+    "id": 30037,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Est-ce que je te remercie assez pour ce que tu fais pour moi ?"
+  },
+  {
+    "id": 30038,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Que préfères-tu pour ton anniversaire : un cadeau, du temps ensemble ou une surprise ?"
+  },
+  {
+    "id": 30039,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Quelle petite habitude de ma part te donne le sourire ?"
+  },
+  {
+    "id": 30040,
+    "theme": "Amour et attentions",
+    "context": "couple_etabli",
+    "question": "Quel geste d'amour aimerais-tu qu'on ne perde jamais ?"
+  },
+  {
+    "id": 30041,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Quand je ne réponds pas à tes messages pendant plusieurs heures, que ressens-tu ?"
+  },
+  {
+    "id": 30042,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Si je suis occupé toute la journée, préfères-tu que je te prévienne le matin ?"
+  },
+  {
+    "id": 30043,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Combien de temps aimerais-tu qu'on se parle lors d'une journée chargée ?"
+  },
+  {
+    "id": 30044,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Préféres-tu discuter d'un problème en face à face, par appel ou par message ?"
+  },
+  {
+    "id": 30045,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Quand je raconte ma journée, est-ce que quelque chose te manque dans notre conversation ?"
+  },
+  {
+    "id": 30046,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Quel sujet as-tu du mal à aborder avec moi ?"
+  },
+  {
+    "id": 30047,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Lorsqu'on est ensemble, est-ce que je passe trop de temps sur mon téléphone ?"
+  },
+  {
+    "id": 30048,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Si tu es vexé, préfères-tu me le dire tout de suite ou attendre un moment ?"
+  },
+  {
+    "id": 30049,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Comment voudrais-tu que je te fasse une remarque sans te blesser ?"
+  },
+  {
+    "id": 30050,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Quand tu me racontes un souci, veux-tu un conseil ou simplement que je t'écoute ?"
+  },
+  {
+    "id": 30051,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Quel message de ma part pourrais-tu mal comprendre facilement ?"
+  },
+  {
+    "id": 30052,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Est-ce que nous prenons assez de temps pour parler de nos projets ?"
+  },
+  {
+    "id": 30053,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Comment préfères-tu qu'on s'organise si nos emplois du temps ne coïncident pas ?"
+  },
+  {
+    "id": 30054,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Si je dois annuler un rendez-vous, qu'attends-tu de moi ?"
+  },
+  {
+    "id": 30055,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Quel mot ou quelle expression trouves-tu désagréable pendant une discussion ?"
+  },
+  {
+    "id": 30056,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Dans quelle situation as-tu l'impression que je ne t'écoute pas assez ?"
+  },
+  {
+    "id": 30057,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Que voudrais-tu que je te demande plus souvent au sujet de ta journée ?"
+  },
+  {
+    "id": 30058,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Comment te faire comprendre que je suis contrarié sans t'accuser ?"
+  },
+  {
+    "id": 30059,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Si nous ne sommes pas d'accord par message, devrions-nous plutôt nous appeler ?"
+  },
+  {
+    "id": 30060,
+    "theme": "Communication",
+    "context": "couple_etabli",
+    "question": "Quelle question aurais-tu aimé que je te pose cette semaine ?"
+  },
+  {
+    "id": 30061,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Quand on se dispute, préfères-tu qu'on règle le problème tout de suite ou après une pause ?"
+  },
+  {
+    "id": 30062,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Que devrais-je éviter de dire quand tu es en colère ?"
+  },
+  {
+    "id": 30063,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Si je reconnais mon erreur, qu'attends-tu ensuite de moi ?"
+  },
+  {
+    "id": 30064,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Penses-tu que nous savons nous excuser l'un envers l'autre ?"
+  },
+  {
+    "id": 30065,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Quelle petite dispute pourrait-on éviter facilement ?"
+  },
+  {
+    "id": 30066,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Que faire si on a pris une décision ensemble et que je change d'avis ?"
+  },
+  {
+    "id": 30067,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Si un désaccord revient souvent, comment le régler une bonne fois ?"
+  },
+  {
+    "id": 30068,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Aimerais-tu qu'on évite de discuter des problèmes devant nos amis ?"
+  },
+  {
+    "id": 30069,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Quand on est fâché, doit-on se souhaiter bonne nuit malgré tout ?"
+  },
+  {
+    "id": 30070,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Quel comportement te blesse le plus pendant une dispute ?"
+  },
+  {
+    "id": 30071,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Si c'est toi qui as fait une erreur, comment préfères-tu que je t'en parle ?"
+  },
+  {
+    "id": 30072,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Est-ce que nous avons déjà résolu un problème d'une façon que tu as appréciée ?"
+  },
+  {
+    "id": 30073,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Comment voudrais-tu qu'on reprenne contact après une dispute ?"
+  },
+  {
+    "id": 30074,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Lorsque je suis énervé, quel signe pourrait m'aider à comprendre que je vais trop loin ?"
+  },
+  {
+    "id": 30075,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Que penses-tu de prendre trente minutes de pause avant de reprendre une discussion difficile ?"
+  },
+  {
+    "id": 30076,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Si nous sommes en retard à cause de l'un de nous, comment réagir sans se disputer ?"
+  },
+  {
+    "id": 30077,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Si nous ne trouvons pas d'accord, comment choisir une solution temporaire ?"
+  },
+  {
+    "id": 30078,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Quel sujet provoque le plus facilement des malentendus entre nous ?"
+  },
+  {
+    "id": 30079,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Que devrions-nous faire pour ne pas répéter les erreurs de la dernière dispute ?"
+  },
+  {
+    "id": 30080,
+    "theme": "Désaccords et réconciliation",
+    "context": "couple_etabli",
+    "question": "Comment savoir que nous sommes vraiment réconciliés ?"
+  },
+  {
+    "id": 30081,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Pour toi, qu'est-ce qui constitue une infidélité dans un couple ?"
+  },
+  {
+    "id": 30082,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Si un ancien partenaire te recontacte, comment voudrais-tu qu'on en parle ?"
+  },
+  {
+    "id": 30083,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Es-tu à l'aise si je sors avec mes amis sans toi ?"
+  },
+  {
+    "id": 30084,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Quand quelqu'un me drague, comment t'attends-tu à ce que je réagisse ?"
+  },
+  {
+    "id": 30085,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Que penses-tu du fait de garder chacun le mot de passe de son téléphone privé ?"
+  },
+  {
+    "id": 30086,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Quelle différence fais-tu entre avoir un ami proche et dépasser une limite ?"
+  },
+  {
+    "id": 30087,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Que devrais-je faire si je me sens jaloux plutôt que de t'accuser ?"
+  },
+  {
+    "id": 30088,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Si tu as un doute sur quelque chose que je t'ai dit, comment souhaites-tu me le demander ?"
+  },
+  {
+    "id": 30089,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Est-ce important pour toi de savoir quand je suis bien arrivé à destination ?"
+  },
+  {
+    "id": 30090,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Que penses-tu des compliments que l'on reçoit d'autres personnes ?"
+  },
+  {
+    "id": 30091,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Quelles limites souhaites-tu que nous respections sur les réseaux sociaux ?"
+  },
+  {
+    "id": 30092,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Si je publie une photo de nous, veux-tu que je te demande ton accord ?"
+  },
+  {
+    "id": 30093,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Comment voudrais-tu qu'on réagisse si quelqu'un colporte une rumeur sur notre couple ?"
+  },
+  {
+    "id": 30094,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Quel comportement te rassure le plus dans notre relation ?"
+  },
+  {
+    "id": 30095,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Que ferions-nous si l'un de nous oubliait une promesse importante ?"
+  },
+  {
+    "id": 30096,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Est-ce que tu as besoin de davantage de liberté ou de davantage de présence dans notre couple ?"
+  },
+  {
+    "id": 30097,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Si un ami me confie un secret qui ne nous concerne pas, est-ce normal que je le garde ?"
+  },
+  {
+    "id": 30098,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Comment souhaites-tu qu'on gère les moments de jalousie ?"
+  },
+  {
+    "id": 30099,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Y a-t-il une limite qu'on n'a jamais clairement discutée ?"
+  },
+  {
+    "id": 30100,
+    "theme": "Confiance et fidélité",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce que tu apprécies le plus dans notre façon d'être loyal l'un envers l'autre ?"
+  },
+  {
+    "id": 30101,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Après une journée difficile, qu'est-ce que tu préfères que je fasse pour toi ?"
+  },
+  {
+    "id": 30102,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quand tu es triste, veux-tu de la compagnie ou un moment seul ?"
+  },
+  {
+    "id": 30103,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Si tu échoues à un examen ou à un projet, comment veux-tu que je te soutienne ?"
+  },
+  {
+    "id": 30104,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quand tu es inquiet pour un proche, qu'attends-tu de moi ?"
+  },
+  {
+    "id": 30105,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Si tu as beaucoup de travail, comment puis-je te faciliter la journée ?"
+  },
+  {
+    "id": 30106,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui t'aide à te calmer quand tu es stressé ?"
+  },
+  {
+    "id": 30107,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Est-ce que tu arrives facilement à me dire quand tu ne vas pas bien ?"
+  },
+  {
+    "id": 30108,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quelle phrase de moi t'aiderait à reprendre confiance ?"
+  },
+  {
+    "id": 30109,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quel moment récent t'a donné envie que je sois près de toi ?"
+  },
+  {
+    "id": 30110,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quand je suis découragé, comment aimerais-tu m'aider ?"
+  },
+  {
+    "id": 30111,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui te stresse le plus en ce moment, si tu veux en parler ?"
+  },
+  {
+    "id": 30112,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quelle chose aimerais-tu que je comprenne mieux à propos de toi ?"
+  },
+  {
+    "id": 30113,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Si tu es malade, préfères-tu que je passe te voir ou que je te laisse te reposer ?"
+  },
+  {
+    "id": 30114,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quand tu as besoin d'aide, oses-tu me la demander ?"
+  },
+  {
+    "id": 30115,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quelle activité te permet de te changer les idées ?"
+  },
+  {
+    "id": 30116,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Que pourrais-je faire si tu ne veux pas parler de ton problème immédiatement ?"
+  },
+  {
+    "id": 30117,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "As-tu l'impression que je remarque quand tu n'as pas le moral ?"
+  },
+  {
+    "id": 30118,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quand tu as peur d'échouer, préfères-tu des encouragements ou une aide concrète ?"
+  },
+  {
+    "id": 30119,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Quelle réussite récente aimerais-tu qu'on célèbre ensemble ?"
+  },
+  {
+    "id": 30120,
+    "theme": "Émotions et soutien",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui te fait sentir que nous sommes une équipe ?"
+  },
+  {
+    "id": 30121,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quelle forme de tendresse aimes-tu le plus : un câlin, des mots doux ou tenir la main ?"
+  },
+  {
+    "id": 30122,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quand tu n'as pas envie d'un câlin, comment aimerais-tu pouvoir me le dire ?"
+  },
+  {
+    "id": 30123,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Aimes-tu les câlins quand on se retrouve après une longue absence ?"
+  },
+  {
+    "id": 30124,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quand nous sommes en public, quel geste affectueux te met à l'aise ?"
+  },
+  {
+    "id": 30125,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Est-ce que tu préfères les moments tranquilles à deux ou les sorties avec d'autres personnes ?"
+  },
+  {
+    "id": 30126,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quel moment de la journée aimes-tu particulièrement passer près de moi ?"
+  },
+  {
+    "id": 30127,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Comment voudrais-tu que je réagisse si tu as besoin d'espace ?"
+  },
+  {
+    "id": 30128,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quelle petite attention romantique aimerais-tu que je fasse plus souvent ?"
+  },
+  {
+    "id": 30129,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Est-ce que les surprises romantiques te plaisent ?"
+  },
+  {
+    "id": 30130,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Préféres-tu un appel avant de dormir ou un message affectueux ?"
+  },
+  {
+    "id": 30131,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui te met à l'aise pour parler de tes limites avec moi ?"
+  },
+  {
+    "id": 30132,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quand tu as envie d'être près de moi, comment me le fais-tu comprendre ?"
+  },
+  {
+    "id": 30133,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Si je n'ai pas envie de discuter ou d'être touché, comment vois-tu les choses ?"
+  },
+  {
+    "id": 30134,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui fait qu'un moment à deux est spécial pour toi ?"
+  },
+  {
+    "id": 30135,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quel geste tendre te manque lorsque nous sommes loin l'un de l'autre ?"
+  },
+  {
+    "id": 30136,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "As-tu l'impression que je respecte ton rythme quand tu as besoin de temps ?"
+  },
+  {
+    "id": 30137,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Aimerais-tu qu'on éteigne nos téléphones pendant certains moments ensemble ?"
+  },
+  {
+    "id": 30138,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quelle façon de prendre soin de toi apprécies-tu le plus ?"
+  },
+  {
+    "id": 30139,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quand tu n'es pas à l'aise avec quelque chose, que veux-tu que je fasse ?"
+  },
+  {
+    "id": 30140,
+    "theme": "Tendresse et limites",
+    "context": "couple_etabli",
+    "question": "Quel moment récent à deux t'a fait te sentir proche de moi ?"
+  },
+  {
+    "id": 30141,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "À quelle heure préfères-tu qu'on s'appelle les jours de travail ou d'école ?"
+  },
+  {
+    "id": 30142,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Que veux-tu qu'on fasse le week-end quand on est tous les deux libres ?"
+  },
+  {
+    "id": 30143,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Si nous partageons un repas, qui aimerait cuisiner et qui ferait la vaisselle ?"
+  },
+  {
+    "id": 30144,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Si on devait se voir demain, quel programme choisirais-tu ?"
+  },
+  {
+    "id": 30145,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Tu préfères qu'on fixe les rendez-vous à l'avance ou au dernier moment ?"
+  },
+  {
+    "id": 30146,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce que tu aimerais changer dans nos habitudes de conversation ?"
+  },
+  {
+    "id": 30147,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Quel jour de la semaine aimerais-tu réserver pour nous deux ?"
+  },
+  {
+    "id": 30148,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Quand on est loin, quel petit rituel te ferait plaisir ?"
+  },
+  {
+    "id": 30149,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Si on a chacun des courses à faire, préfères-tu qu'on les fasse ensemble ?"
+  },
+  {
+    "id": 30150,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Quand nous devons attendre longtemps quelque part, comment passer le temps à deux ?"
+  },
+  {
+    "id": 30151,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce que tu voudrais qu'on fasse plus souvent sans dépenser d'argent ?"
+  },
+  {
+    "id": 30152,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Si notre journée est chargée, quel petit moment pourrait-on garder pour nous ?"
+  },
+  {
+    "id": 30153,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Aimerais-tu qu'on planifie les sorties chacun à notre tour ?"
+  },
+  {
+    "id": 30154,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Quelle tâche du quotidien détestes-tu faire ?"
+  },
+  {
+    "id": 30155,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Quelle tâche du quotidien ne te dérange pas de faire ?"
+  },
+  {
+    "id": 30156,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Si l'un rentre plus tard que l'autre, comment faudrait-il s'organiser ?"
+  },
+  {
+    "id": 30157,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Dans un logement partagé, préfères-tu un planning de tâches ou une répartition spontanée ?"
+  },
+  {
+    "id": 30158,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Quelle habitude de moi te facilite la vie ?"
+  },
+  {
+    "id": 30159,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Quelle de mes habitudes pourrais-je améliorer pour rendre nos moments ensemble plus agréables ?"
+  },
+  {
+    "id": 30160,
+    "theme": "Vie quotidienne",
+    "context": "couple_etabli",
+    "question": "Le dimanche soir, aimerais-tu préparer la semaine ensemble ou te reposer ?"
+  },
+  {
+    "id": 30161,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quel objectif personnel aimerais-tu atteindre cette année ?"
+  },
+  {
+    "id": 30162,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Comment pourrais-je t'aider à réussir tes études ou ton travail ?"
+  },
+  {
+    "id": 30163,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Si nous avons tous les deux un examen ou un délai important, comment nous organiser ?"
+  },
+  {
+    "id": 30164,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quelle compétence aimerais-tu apprendre et aimerais-tu que je t'accompagne ?"
+  },
+  {
+    "id": 30165,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Dans quelle ville aimerais-tu vivre si tu pouvais choisir ?"
+  },
+  {
+    "id": 30166,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous reçoit une opportunité dans une autre ville, comment en discuter ?"
+  },
+  {
+    "id": 30167,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quel projet professionnel aimerais-tu entreprendre dans les prochaines années ?"
+  },
+  {
+    "id": 30168,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Aimerais-tu lancer un petit projet avec moi ? Si oui, lequel ?"
+  },
+  {
+    "id": 30169,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Si je souhaite reprendre des études plus tard, comment l'envisagerais-tu ?"
+  },
+  {
+    "id": 30170,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quel objectif financier aimerais-tu atteindre pour toi-même ?"
+  },
+  {
+    "id": 30171,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quel serait ton premier achat important quand tu commenceras à gagner davantage ?"
+  },
+  {
+    "id": 30172,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Si on doit réduire nos sorties pour économiser en vue d'un projet, serais-tu d'accord ?"
+  },
+  {
+    "id": 30173,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quelle activité pourrions-nous apprendre ensemble ?"
+  },
+  {
+    "id": 30174,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Qu'aimerais-tu que nous ayons accompli d'ici un an ?"
+  },
+  {
+    "id": 30175,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quel rêve aimerais-tu réaliser même si cela demande plusieurs années ?"
+  },
+  {
+    "id": 30176,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Si tu devais choisir un nouveau métier, lequel t'attirerait ?"
+  },
+  {
+    "id": 30177,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quels moments de ta journée seraient non négociables même si tu travaillais beaucoup ?"
+  },
+  {
+    "id": 30178,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quelle serait ta façon de me soutenir si mon entreprise rencontrait des difficultés ?"
+  },
+  {
+    "id": 30179,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Comment faire pour que chacun avance dans ses projets sans délaisser l'autre ?"
+  },
+  {
+    "id": 30180,
+    "theme": "Études, travail et projets",
+    "context": "couple_etabli",
+    "question": "Quel projet concret devrions-nous commencer à préparer dès maintenant ?"
+  },
+  {
+    "id": 30181,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si on a 10 000 FCFA pour une sortie, comment les dépenserais-tu ?"
+  },
+  {
+    "id": 30182,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Lorsque nous sortons manger, préfères-tu partager l'addition ou alterner qui paie ?"
+  },
+  {
+    "id": 30183,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Aimerais-tu qu'on mette un petit montant de côté ensemble chaque mois ?"
+  },
+  {
+    "id": 30184,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si l'un gagne beaucoup plus que l'autre, comment partager les dépenses communes ?"
+  },
+  {
+    "id": 30185,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "À partir de quel montant devrions-nous discuter avant de faire un achat commun ?"
+  },
+  {
+    "id": 30186,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Quelle dépense fais-tu parfois par plaisir mais pourrais réduire ?"
+  },
+  {
+    "id": 30187,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous n'a plus assez d'argent pour rentrer, comment l'autre pourrait-il aider ?"
+  },
+  {
+    "id": 30188,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Que penses-tu des cadeaux achetés à crédit ?"
+  },
+  {
+    "id": 30189,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si un proche nous demande de lui prêter de l'argent, comment en décider ?"
+  },
+  {
+    "id": 30190,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Préféres-tu garder des comptes séparés ou avoir aussi une caisse commune ?"
+  },
+  {
+    "id": 30191,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Que devrait financer notre caisse commune si nous en créons une ?"
+  },
+  {
+    "id": 30192,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si on prévoit des vacances, comment répartir les frais de transport et de logement ?"
+  },
+  {
+    "id": 30193,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Quelle somme par mois te semblerait raisonnable pour nos sorties ?"
+  },
+  {
+    "id": 30194,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Pour toi, quelles dépenses doivent être prioritaires avant les loisirs ?"
+  },
+  {
+    "id": 30195,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je traverse une période sans revenus, quelle aide raisonnable pourrais-tu m'apporter ?"
+  },
+  {
+    "id": 30196,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Comment réagir si nous avons prévu une dépense et qu'une urgence survient ?"
+  },
+  {
+    "id": 30197,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Quel achat aimerais-tu financer avec tes propres économies ?"
+  },
+  {
+    "id": 30198,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si on reçoit chacun un peu d'argent en cadeau, aimerais-tu en mettre une partie côté projet commun ?"
+  },
+  {
+    "id": 30199,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Que penses-tu de parler de nos dettes avant un gros engagement ?"
+  },
+  {
+    "id": 30200,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Comment éviter que celui qui paie plus se sente imposer toutes les dépenses ?"
+  },
+  {
+    "id": 30201,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Si nos familles proposent des conseils différents, comment choisir ce qui nous convient ?"
+  },
+  {
+    "id": 30202,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Qu'aimerais-tu que je fasse pour mieux connaître ta famille ?"
+  },
+  {
+    "id": 30203,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Quelle fête familiale aimerais-tu qu'on passe ensemble ?"
+  },
+  {
+    "id": 30204,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Si je te présente à un ami important pour moi, qu'espères-tu de cette rencontre ?"
+  },
+  {
+    "id": 30205,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Que penses-tu de rendre visite régulièrement à nos parents ?"
+  },
+  {
+    "id": 30206,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Si un proche critique notre couple, comment voudrais-tu qu'on réagisse ?"
+  },
+  {
+    "id": 30207,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Quels sujets de notre relation préfères-tu garder entre nous ?"
+  },
+  {
+    "id": 30208,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Aimerais-tu que nos amis nous invitent davantage ensemble ?"
+  },
+  {
+    "id": 30209,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Si tu es invité chez ma famille, qu'est-ce qui te mettrait à l'aise ?"
+  },
+  {
+    "id": 30210,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Quand un parent a besoin d'aide, comment équilibrer ce besoin avec nos propres projets ?"
+  },
+  {
+    "id": 30211,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Quelle tradition familiale aimerais-tu conserver dans notre foyer ?"
+  },
+  {
+    "id": 30212,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Si nos familles ont des habitudes religieuses différentes, comment les respecter ?"
+  },
+  {
+    "id": 30213,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Que devons-nous faire si quelqu'un tente de décider à notre place ?"
+  },
+  {
+    "id": 30214,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Quel membre de ta famille aimerais-tu que je connaisse mieux ?"
+  },
+  {
+    "id": 30215,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Si l'on se dispute, préfères-tu qu'on demande conseil à un proche ou régler cela seuls ?"
+  },
+  {
+    "id": 30216,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Comment souhaites-tu qu'on se comporte l'un envers l'autre lors d'une réunion familiale ?"
+  },
+  {
+    "id": 30217,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Es-tu à l'aise avec le fait que chacun ait ses propres amis ?"
+  },
+  {
+    "id": 30218,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Si je ne m'entends pas avec un de tes amis, comment en discuter ?"
+  },
+  {
+    "id": 30219,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Quelle qualité de ta famille aimerais-tu retrouver dans notre couple ?"
+  },
+  {
+    "id": 30220,
+    "theme": "Famille et entourage",
+    "context": "couple_etabli",
+    "question": "Quelle place aimerais-tu que nos proches occupent dans nos décisions ?"
+  },
+  {
+    "id": 30221,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Quel type de logement aimerais-tu avoir si nous vivions un jour ensemble ?"
+  },
+  {
+    "id": 30222,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Préféres-tu vivre près de nos familles ou dans un endroit plus indépendant ?"
+  },
+  {
+    "id": 30223,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Comment imagines-tu le partage du loyer et des factures ?"
+  },
+  {
+    "id": 30224,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Si nous devons choisir entre un logement moins cher et un logement plus proche du travail, que privilégierais-tu ?"
+  },
+  {
+    "id": 30225,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Quel serait le plus important pour toi avant d'envisager le mariage ?"
+  },
+  {
+    "id": 30226,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Que penses-tu d'une cérémonie de mariage simple plutôt que très coûteuse ?"
+  },
+  {
+    "id": 30227,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Que voudrais-tu discuter avec moi avant qu'on décide de vivre ensemble ?"
+  },
+  {
+    "id": 30228,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Si on a des enfants un jour, quel type d'éducation aimerais-tu leur donner ?"
+  },
+  {
+    "id": 30229,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Si nous ne sommes pas d'accord sur l'idée d'avoir des enfants, comment devrions-nous en parler ?"
+  },
+  {
+    "id": 30230,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Quel prénom ou quel type de prénom aimerais-tu pour un enfant, si ce projet te parle ?"
+  },
+  {
+    "id": 30231,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Comment voudrais-tu répartir la garde des enfants si nous travaillions tous les deux ?"
+  },
+  {
+    "id": 30232,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui te ferait sentir prêt à construire un foyer ?"
+  },
+  {
+    "id": 30233,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Quel budget mensuel consacrerais-tu en priorité à la maison ?"
+  },
+  {
+    "id": 30234,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Quel objet ou équipement aimerais-tu acheter en premier pour notre logement ?"
+  },
+  {
+    "id": 30235,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Quelle règle de vie voudrais-tu instaurer si nous partageons un foyer ?"
+  },
+  {
+    "id": 30236,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Si nous avons besoin de calme chacun à des moments différents, comment organiser l'espace ?"
+  },
+  {
+    "id": 30237,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Aimerais-tu vivre avec un animal de compagnie ? Lequel ?"
+  },
+  {
+    "id": 30238,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Que penses-tu de recevoir régulièrement des amis ou de la famille à la maison ?"
+  },
+  {
+    "id": 30239,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui te ferait préférer attendre plutôt que de précipiter un engagement ?"
+  },
+  {
+    "id": 30240,
+    "theme": "Foyer et engagement",
+    "context": "couple_etabli",
+    "question": "Quelle décision importante aimerais-tu qu'on prenne ensemble un jour ?"
+  },
+  {
+    "id": 30241,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel plat aimerais-tu qu'on mange ensemble lors de notre prochaine sortie ?"
+  },
+  {
+    "id": 30242,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel film ou quelle série aimerais-tu regarder avec moi ?"
+  },
+  {
+    "id": 30243,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quelle musique aimerais-tu écouter en voiture avec moi ?"
+  },
+  {
+    "id": 30244,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Si nous avions une journée libre et 5 000 FCFA, que ferions-nous ?"
+  },
+  {
+    "id": 30245,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quelle activité aimerais-tu essayer avec moi pour la première fois ?"
+  },
+  {
+    "id": 30246,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Préféres-tu passer un après-midi à la maison ou sortir marcher ?"
+  },
+  {
+    "id": 30247,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel endroit de notre ville aimerais-tu me faire découvrir ?"
+  },
+  {
+    "id": 30248,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel jeu aimerais-tu qu'on joue ensemble ?"
+  },
+  {
+    "id": 30249,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel plat aimerais-tu m'apprendre à cuisiner ?"
+  },
+  {
+    "id": 30250,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Où irions-nous pour un petit pique-nique ?"
+  },
+  {
+    "id": 30251,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Si nous pouvions voyager dans une ville du Cameroun, laquelle choisirais-tu ?"
+  },
+  {
+    "id": 30252,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel type de restaurant te ferait plaisir pour une occasion spéciale ?"
+  },
+  {
+    "id": 30253,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Que ferions-nous lors d'un dimanche sans téléphone ni Internet ?"
+  },
+  {
+    "id": 30254,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel sport aimerais-tu pratiquer à deux ?"
+  },
+  {
+    "id": 30255,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel souvenir aimerais-tu créer lors de notre prochaine sortie ?"
+  },
+  {
+    "id": 30256,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Aimerais-tu qu'on prépare un repas surprise chacun à notre tour ?"
+  },
+  {
+    "id": 30257,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quel genre d'humour de ma part te fait le plus rire ?"
+  },
+  {
+    "id": 30258,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Si tu pouvais organiser notre prochain rendez-vous, quel serait le programme ?"
+  },
+  {
+    "id": 30259,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quelle chanson mettrais-tu pour danser avec moi ?"
+  },
+  {
+    "id": 30260,
+    "theme": "Loisirs et complicité",
+    "context": "couple_etabli",
+    "question": "Quelle activité gratuite aimerais-tu qu'on fasse régulièrement ?"
+  },
+  {
+    "id": 30261,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quel passe-temps aimes-tu pratiquer quand tu es seul ?"
+  },
+  {
+    "id": 30262,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Combien de temps aimerais-tu garder pour tes activités personnelles chaque semaine ?"
+  },
+  {
+    "id": 30263,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quel objectif aimerais-tu poursuivre sans que je décide à ta place ?"
+  },
+  {
+    "id": 30264,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Si tu veux rencontrer tes amis sans moi, comment voudrais-tu qu'on s'organise ?"
+  },
+  {
+    "id": 30265,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Aimes-tu que je t'accompagne dans tes achats ou préfères-tu choisir seul ?"
+  },
+  {
+    "id": 30266,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Si tu as besoin d'une soirée tranquille pour toi, comment me le dirais-tu ?"
+  },
+  {
+    "id": 30267,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quel talent aimerais-tu développer ?"
+  },
+  {
+    "id": 30268,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quel livre, cours ou sujet aimerais-tu découvrir cette année ?"
+  },
+  {
+    "id": 30269,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quel aspect de ton caractère aimerais-tu améliorer ?"
+  },
+  {
+    "id": 30270,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quelle habitude personnelle te rend fier de toi ?"
+  },
+  {
+    "id": 30271,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quel choix personnel aimerais-tu que je respecte même si je ne le partage pas ?"
+  },
+  {
+    "id": 30272,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Que pourrais-je faire pour ne pas t'interrompre pendant tes études ou ton travail ?"
+  },
+  {
+    "id": 30273,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Comment aimerais-tu répartir ton temps entre nos rendez-vous, tes amis et toi-même ?"
+  },
+  {
+    "id": 30274,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Si tu veux changer de coiffure ou de style, préfères-tu mon avis ou choisir librement ?"
+  },
+  {
+    "id": 30275,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quel rêve aimerais-tu réaliser pour ta propre satisfaction ?"
+  },
+  {
+    "id": 30276,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quelle activité de ton enfance aimerais-tu reprendre ?"
+  },
+  {
+    "id": 30277,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quand tu hésites devant une décision qui ne concerne que toi, veux-tu mon avis ?"
+  },
+  {
+    "id": 30278,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quelles choses préfères-tu apprendre à faire par toi-même ?"
+  },
+  {
+    "id": 30279,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Dans quel domaine aimerais-tu davantage de soutien de ma part ?"
+  },
+  {
+    "id": 30280,
+    "theme": "Vie personnelle et liberté",
+    "context": "couple_etabli",
+    "question": "Quelle est une qualité que tu aimerais que je reconnaisse davantage chez toi ?"
+  },
+  {
+    "id": 30281,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si on a prévu de se voir et qu'une forte pluie tombe, que proposes-tu ?"
+  },
+  {
+    "id": 30282,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si nos deux téléphones sont presque déchargés pendant une sortie, comment nous organiser ?"
+  },
+  {
+    "id": 30283,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si tu oublies ton argent à la maison pendant un rendez-vous, que ferait-on ?"
+  },
+  {
+    "id": 30284,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si nous sommes invités le même soir à deux événements différents, comment choisir ?"
+  },
+  {
+    "id": 30285,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si je dois rentrer plus tôt que prévu, comment aimerais-tu que je te prévienne ?"
+  },
+  {
+    "id": 30286,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si on a commandé un repas et qu'il ne nous plaît pas, que faisons-nous ?"
+  },
+  {
+    "id": 30287,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si nous ratons une occasion de nous voir, comment rattraper ce moment ?"
+  },
+  {
+    "id": 30288,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous dépasse le budget prévu pour une sortie, comment en parler ?"
+  },
+  {
+    "id": 30289,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si un ami nous demande un service au moment où on avait prévu de se voir, que faisons-nous ?"
+  },
+  {
+    "id": 30290,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si tu apprends une bonne nouvelle avant notre rendez-vous, comment voudrais-tu la fêter ?"
+  },
+  {
+    "id": 30291,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si j'arrive en retard de trente minutes, que voudrais-tu que je fasse ?"
+  },
+  {
+    "id": 30292,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si une journée importante pour toi tombe un jour où j'ai beaucoup de travail, comment me dire ce dont tu as besoin ?"
+  },
+  {
+    "id": 30293,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si nous avons un week-end entier mais peu d'argent, quel programme serait idéal ?"
+  },
+  {
+    "id": 30294,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si quelqu'un publie une photo de nous sans nous demander, comment réagir ?"
+  },
+  {
+    "id": 30295,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si nous devons attendre ensemble dans une longue file, quel jeu de conversation pourrait-on faire ?"
+  },
+  {
+    "id": 30296,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si tu dois voyager pendant plusieurs semaines, comment garder le lien ?"
+  },
+  {
+    "id": 30297,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si nous hésitons entre acheter un cadeau utile et un cadeau romantique, lequel choisir ?"
+  },
+  {
+    "id": 30298,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si on a chacun envie d'un repas différent, comment trouver une solution ?"
+  },
+  {
+    "id": 30299,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si nous nous perdons en allant à une sortie, comment garder notre calme ?"
+  },
+  {
+    "id": 30300,
+    "theme": "Que ferions-nous si…",
+    "context": "couple_etabli",
+    "question": "Si je te laisse choisir la prochaine activité, quelle décision prendras-tu ?"
+  }
+]
