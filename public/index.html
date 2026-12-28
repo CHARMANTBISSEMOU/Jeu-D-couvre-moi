@@ -195,6 +195,12 @@
       
       <div class="card">
         <h3>Joueurs Actifs</h3>
+        <details>
+          <summary>Ajouter un joueur</summary>
+          <input type="text" id="admin_player_name" placeholder="Prénom du joueur" autocomplete="off">
+          <input type="password" id="admin_player_password" placeholder="Mot de passe (8 caractères minimum)" autocomplete="new-password" minlength="8">
+          <button onclick="createPlayer()">Créer le compte joueur</button>
+        </details>
         <div id="admin_users_list"></div>
       </div>
       
@@ -359,6 +365,11 @@
           document.getElementById('admin_new_password').value='';
           showNotification('Mot de passe modifié. Les autres sessions ont été déconnectées.');
           break;
+        case 'admin_user_created':
+          document.getElementById('admin_player_name').value='';
+          document.getElementById('admin_player_password').value='';
+          showNotification('Compte joueur créé : '+data.name);
+          break;
         case 'admin_password_show':
           alert(`Nouveau mot de passe pour ${data.name} : ${data.password}\nVeuillez le noter, il ne sera plus affiché.`);
           break;
@@ -405,6 +416,13 @@
         await connectWS(false);
       }catch{showNotification("Connexion impossible. Vérifiez votre accès Internet.");}
       finally{signingIn=false;document.getElementById('login_button').disabled=false;if(!ws||ws.readyState===WebSocket.CLOSED)scheduleReconnect();}
+    }
+    function createPlayer(){
+      if(!isAdmin)return;
+      const name=document.getElementById('admin_player_name').value.trim();
+      const password=document.getElementById('admin_player_password').value.trim();
+      if(!name||password.length<8)return showNotification("Renseignez le prénom et un mot de passe d’au moins 8 caractères.");
+      send('admin_create_user',{name,password});
     }
     function changeAdminPassword() {
       if(!isAdmin) return;

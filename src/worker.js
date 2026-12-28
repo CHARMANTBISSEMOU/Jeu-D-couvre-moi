@@ -260,7 +260,17 @@ export class GameHub extends DurableObject {
     const name=user.name;
     if(type.startsWith("admin_")) {
       if(!user.isAdmin)return this.err(ws,"Action réservée à l’administrateur.");
-      if(type==="admin_approve") {
+      if(type==="admin_create_user"){
+        const playerName=cleanName(d.name),password=safeText(d.password,128);
+        if(!playerName||!password||password.length<8)return this.err(ws,"Nom valide et mot de passe de 8 caractères minimum requis.");
+        if(playerName.toLowerCase()===(this.env.ADMIN_NAME||"Charles").toLowerCase()||this.all("user").some(u=>u.name.toLowerCase()===playerName.toLowerCase()))return this.err(ws,"Ce nom est déjà utilisé.");
+        const record={name:playerName,isAdmin:false,epoch:0,...await passwordHash(password)};
+        this.ctx.storage.transactionSync(()=>{
+          this.put("user",playerName,record);
+          for(const req of this.all("request"))if(req.name.toLowerCase()===playerName.toLowerCase())this.remove("request",req.id);
+        });
+        this.send(ws,{type:"admin_user_created",name:playerName});this.admin();this.lobby();
+      } else if(type==="admin_approve") {
         const req=this.get("request",d.id);if(!req||this.get("user",req.name))return this.err(ws,"Demande introuvable.");
         const password=random(12);this.put("user",req.name,{name:req.name,isAdmin:false,epoch:0,...await passwordHash(password)});
         this.remove("request",req.id);this.send(ws,{type:"admin_password_show",name:req.name,password});this.admin();this.lobby();

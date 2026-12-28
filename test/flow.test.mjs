@@ -60,6 +60,14 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
       await login(c,name,creds[name]);
     }
     const [_,alice,bob,intrus]=clients;
+    intrus.send('admin_create_user',{name:'NotAuthorized',password:'Fictitious!123'});await intrus.next('error');
+    admin.send('admin_create_user',{name:'TestDirect',password:'FictitiousDirect123',isAdmin:true});
+    const created=await admin.next('admin_user_created');assert.equal(created.name,'TestDirect');
+    const direct=await client();clients.push(direct);direct.send('login',{name:'TestDirect',password:'FictitiousDirect123'});
+    const directLogin=await direct.next('login_success');assert.equal(directLogin.isAdmin,false);
+    admin.send('admin_create_user',{name:'testdirect',password:'DifferentTest123'});await admin.next('error');
+    admin.send('admin_create_user',{name:'Charles',password:'DifferentTest123'});await admin.next('error');
+    direct.send('admin_create_user',{name:'Other',password:'Fictitious!123'});await direct.next('error');
     alice.send('challenge',{targetName:'TestBob'});
     const ch=(await bob.next('challenge_received')).challenge;
     intrus.send('accept_challenge',{id:ch.id});await intrus.next('error');
