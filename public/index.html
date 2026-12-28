@@ -273,6 +273,7 @@
     <div id="game_view" class="view">
       <h2 style="color: var(--primary);">Partie contre <span id="game_opponent"></span></h2>
       <div class="nav-actions"><button class="outline" onclick="goToLobby()">← Lobby (garder la partie)</button></div>
+      <p id="game_sync_status" style="font-size:.8rem;margin:0 0 12px;text-align:right;color:var(--text-muted)" role="status">Connexion…</p>
       <section class="card sage-night" id="sage_card" aria-label="Le Vieux Sage">
         <div class="sage-title">
           <span class="sage-orb" id="sage_orb" aria-hidden="true"></span>
@@ -308,13 +309,46 @@
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     
     let reconnectTimer=null, starting=false, signingIn=false, signingOut=false, resumeGameId=null, awaitingGameSnapshot=false, reconnectDelay=1000;
+    let syncPending=null,syncSequence=0,connectionTimer=null;
+    function setSyncStatus(label){const status=document.getElementById('game_sync_status');if(status.textContent!==label)status.textContent=label;}
+    function clearSync(){if(syncPending)clearTimeout(syncPending.timer);syncPending=null;}
+    function gameBoardKey(g){
+      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment]):'';
+    }
+    function applyGameState(g,open=true){
+      const changed=gameBoardKey(currentGame)!==gameBoardKey(g);
+      currentGame=g;
+      if(open)showView('game_view');
+      if(changed)renderGame();else renderSage();
+      setSyncStatus('● En direct');
+    }
+    function reconcileGame(){
+      if(document.hidden||signingIn||signingOut||starting)return;
+      if(!currentUser||!currentGame||awaitingGameSnapshot)return;
+      if(!ws||ws.readyState!==WebSocket.OPEN){setSyncStatus('Reconnexion…');if(!ws||ws.readyState===WebSocket.CLOSED)connectWS();return;}
+      if(syncPending)return;
+      const socket=ws,gameId=currentGame.id,requestId=++syncSequence;
+      const timer=setTimeout(()=>{
+        if(ws!==socket||syncPending?.requestId!==requestId)return;
+        clearSync();setSyncStatus('Reconnexion…');
+        resumeGameId=currentGame?.id||resumeGameId;closeSocket();connectWS();
+      },5500);
+      syncPending={socket,gameId,requestId,timer};
+      try{socket.send(JSON.stringify({type:'sync_game',gameId,requestId}));}catch{clearSync();closeSocket();connectWS();}
+    }
+    function wakeConnection(){
+      if(document.hidden||signingIn||signingOut||starting)return;
+      if(!ws||ws.readyState===WebSocket.CLOSED){connectWS();return;}
+      if(ws.readyState===WebSocket.OPEN&&currentUser&&currentGame&&!awaitingGameSnapshot)reconcileGame();
+    }
     function clearIdentity(){
-      currentUser=null;isAdmin=false;currentGame=null;awaitingGameSnapshot=false;
+      clearSync();currentUser=null;isAdmin=false;currentGame=null;awaitingGameSnapshot=false;
       document.getElementById('btn_go_admin').style.display='none';
       document.getElementById('challenge_modal').style.display='none';
       closePlayerCode();
     }
     function closeSocket(){
+      clearSync();clearTimeout(connectionTimer);connectionTimer=null;
       const old=ws;ws=null;
       if(old){old.onclose=null;old.onmessage=null;try{old.close();}catch{}}
     }
@@ -325,13 +359,14 @@
     }
     async function connectWS(refresh=true) {
       if(starting||signingOut)return;
-      starting=true;
+      starting=true;clearTimeout(reconnectTimer);reconnectTimer=null;
       try{
-        if(refresh)try{await fetch('/session/refresh',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch{}
+        if(refresh)try{await fetch('/session/refresh',{method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(6000)});}catch{}
         if(signingOut)return;
         closeSocket();
         const socket=new WebSocket(`${protocol}//${location.host}/ws`);
         ws=socket;
+        connectionTimer=setTimeout(()=>{if(ws===socket){closeSocket();scheduleReconnect();}},10000);
         socket.onmessage=event=>{
           if(ws!==socket)return;
           const data=JSON.parse(event.data);
@@ -341,7 +376,7 @@
         socket.onclose=()=>{
           if(ws!==socket)return;
           resumeGameId=currentGame?.id||resumeGameId;
-          clearIdentity();
+          clearSync();clearTimeout(connectionTimer);connectionTimer=null;setSyncStatus('Reconnexion…');
           if(!signingIn&&!signingOut){
             showNotification("Connexion interrompue. Reconnexion automatique…");
             scheduleReconnect();
@@ -351,8 +386,11 @@
       finally{starting=false;}
     }
     connectWS();
-    window.addEventListener('online',()=>{if(!ws||ws.readyState===WebSocket.CLOSED)connectWS();});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!ws||ws.readyState===WebSocket.CLOSED))connectWS();});
+    window.addEventListener('online',wakeConnection);
+    window.addEventListener('focus',wakeConnection);
+    window.addEventListener('pageshow',wakeConnection);
+    document.addEventListener('visibilitychange',wakeConnection);
+    setInterval(reconcileGame,4000);
 
     function showView(viewId) {
       document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
@@ -360,7 +398,7 @@
     }
 
     function goToLobby(){
-      currentGame=null;
+      clearSync();currentGame=null;
       showView('lobby_view');
     }
 
@@ -380,7 +418,7 @@
     function handleMessage(data) {
       switch(data.type) {
         case 'session_missing':
-          clearIdentity();resumeGameId=null;
+          clearTimeout(connectionTimer);connectionTimer=null;clearIdentity();resumeGameId=null;
           if(!document.getElementById('register_view').classList.contains('active'))showView('login_view');
           break;
         case 'error':
@@ -395,12 +433,13 @@
           showView('login_view');
           break;
         case 'login_success':
+          if(currentUser&&currentUser!==data.name)currentGame=null;
           currentUser = data.name;
           isAdmin = data.isAdmin;
           document.getElementById('lobby_username').innerText = currentUser; document.getElementById('login_password').value='';
           document.getElementById('btn_go_admin').style.display = isAdmin?'block':'none';
           awaitingGameSnapshot=true;
-          showView('resume_view');
+          if(!currentGame)showView('resume_view');
           break;
         case 'login_error':
           showNotification(data.message);
@@ -440,11 +479,11 @@
         case 'user_data':
           renderMyData(data);
           if(awaitingGameSnapshot){
-            awaitingGameSnapshot=false;
+            clearTimeout(connectionTimer);connectionTimer=null;awaitingGameSnapshot=false;
             const games=data.games||[];
             const game=games.find(g=>g.id===resumeGameId)||games[0];
             resumeGameId=null;
-            if(game){currentGame=game;showView('game_view');renderGame();}
+            if(game){applyGameState(game);}
             else{currentGame=null;showView('lobby_view');}
           }
           break;
@@ -456,12 +495,17 @@
           break;
         case 'game_state':
           awaitingGameSnapshot=false;
-          currentGame = data.state;
-          showView('game_view');
-          renderGame();
+          applyGameState(data.state);
+          break;
+        case 'game_sync':
+          if(!syncPending||syncPending.requestId!==data.requestId||syncPending.gameId!==data.gameId)break;
+          clearSync();
+          if(currentGame?.id!==data.gameId)break;
+          if(data.state)applyGameState(data.state,false);
+          else{currentGame=null;showView('lobby_view');showNotification('Cette partie est terminée.');}
           break;
         case 'game_cancelled':
-          currentGame = null;
+          clearSync();currentGame = null;
           showView('lobby_view');
           break;
       }
@@ -646,7 +690,7 @@
           for(const [title,type] of [['Accepter','accept_challenge'],['Refuser','reject_challenge']]) {const b=document.createElement('button'); b.className='outline'; b.textContent=title; b.onclick=()=>send(type,{id:c.id}); row.append(b);}
         } list.append(row);
       }
-      for (const g of data.games || []) { const b=document.createElement('button'); b.className='outline'; b.textContent='Reprendre la partie contre '+(g.playerX===currentUser?g.playerY:g.playerX); b.onclick=()=>{currentGame=g;showView('game_view');renderGame();}; list.append(b); }
+      for (const g of data.games || []) { const b=document.createElement('button'); b.className='outline'; b.textContent='Reprendre la partie contre '+(g.playerX===currentUser?g.playerY:g.playerX); b.onclick=()=>{applyGameState(g);reconcileGame();}; list.append(b); }
       if(!list.children.length) list.textContent='Aucun défi ni partie en cours.';
     }
     // -- GAME --

@@ -331,8 +331,14 @@ export class GameHub extends DurableObject {
       if(this.all("request").length>=100) return this.err(ws,"Trop de demandes en attente.");
       const req={id:random(),name,phone,timestamp:Date.now()};this.put("request",req.id,req);this.admin();this.send(ws,{type:"request_success"});return;
     }
-    const user=this.user(ws); if(!user) return this.err(ws,"Connectez-vous d’abord.");
+    const user=this.user(ws); if(!user){if(type==="sync_game")return this.send(ws,{type:"session_missing"});return this.err(ws,"Connectez-vous d’abord.");}
     const name=user.name;
+    if(type==="sync_game"){
+      const g=typeof d.gameId==="string"?this.get("game",d.gameId):null;
+      // Read-only reconciliation, only on the requesting authenticated socket.
+      const accessible=g&&[g.playerX,g.playerY].includes(name);
+      this.send(ws,{type:"game_sync",gameId:d.gameId,requestId:d.requestId,state:accessible?this.gameView(g):null});return;
+    }
     if(type.startsWith("admin_")) {
       if(!user.isAdmin)return this.err(ws,"Action réservée à l’administrateur.");
       if(type==="admin_create_user"){

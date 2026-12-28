@@ -76,12 +76,17 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
     const game=(await alice.next('game_state')).state;
     assert.equal((await bob.next('game_state')).state.id,game.id);
     intrus.send('leave_game',{gameId:game.id});await intrus.next('game_error');
+    intrus.send('sync_game',{gameId:game.id,requestId:1});assert.equal((await intrus.next('game_sync')).state,null);
+    admin.send('sync_game',{gameId:game.id,requestId:1});assert.equal((await admin.next('game_sync')).state,null);
     bob.send('play_turn_choose',{gameId:game.id,number:2});await bob.next('game_error');
     alice.send('play_turn_choose',{gameId:game.id,number:2});
     const question=(await bob.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
     alice.send('play_turn_answer',{gameId:game.id,answer:'Faux'});await alice.next('game_error');
     bob.send('play_turn_answer',{gameId:game.id,answer:'Réponse fictive'});
     assert.equal((await alice.next('game_state',m=>m.state.phase==='validate')).state.currentAnswer,'Réponse fictive');
+    // A receiver that missed the pushed event can pull the persisted truth on the same socket.
+    alice.send('sync_game',{gameId:game.id,requestId:8});const snap=await alice.next('game_sync');
+    assert.equal(snap.requestId,8);assert.equal(snap.state.phase,'validate');assert.equal(snap.state.currentAnswer,'Réponse fictive');assert.equal(snap.state.currentQuestion.id,question.id);
     alice.send('play_turn_validate',{gameId:game.id,action:'details'});
     await bob.next('game_state',m=>m.state.phase==='answer');
     bob.send('play_turn_answer',{gameId:game.id,answer:'Réponse fictive détaillée'});
@@ -305,7 +310,7 @@ test('browser navigation resumes server-side active game after a fresh page, inc
  const vm=await import('node:vm');
  const fields=new Map(),views=[],rendered=[];
  const document={getElementById:id=>{if(!fields.has(id))fields.set(id,{style:{},innerText:'',value:''});return fields.get(id);}};
- const context=vm.createContext({document,currentUser:null,isAdmin:false,currentGame:null,awaitingGameSnapshot:false,resumeGameId:null,showView:v=>views.push(v),renderMyData:()=>{},renderGame:()=>rendered.push(vm.runInContext('currentGame.id',context))});
+ const context=vm.createContext({document,currentUser:null,isAdmin:false,currentGame:null,awaitingGameSnapshot:false,resumeGameId:null,connectionTimer:null,clearTimeout:()=>{},showView:v=>views.push(v),renderMyData:()=>{},applyGameState:g=>{context.currentGame=g;views.push('game_view');rendered.push(g.id);},renderGame:()=>rendered.push(vm.runInContext('currentGame.id',context))});
  vm.runInContext(html.slice(html.indexOf('    function handleMessage(data)'),html.indexOf('    // -- LOGIN / REG --')),context);
  const feed=msg=>vm.runInContext('handleMessage('+JSON.stringify(msg)+')',context);
  feed({type:'login_success',name:'Charles',isAdmin:true});
@@ -361,4 +366,25 @@ test('night-sky Sage appears above the next question, with live orb and renewed 
  vm.runInContext('currentGame.sagePending=false;currentGame.lastAIComment="Charles, je vous écoute.";renderSage()',context);
  assert.equal(fields.get('sage_orb').dataset.state,'ready');assert.match(fields.get('sage_comment').textContent,/Charles/);assert.equal(fields.get('sage_privacy').hidden,true);
  vm.runInContext('currentGame.sageConsent={X:false,Y:true};renderSage()',context);assert.equal(fields.get('sage_privacy').hidden,false);assert.equal(fields.get('sage_privacy').open,false);
+});
+
+test('active mobile game automatically reconciles without lost local input and reconnects silent sockets',async()=>{
+ const vm=await import('node:vm');
+ const fields=new Map(),views=[],rendered=[],sent=[],timeouts=new Map();let nextTimer=0,reconnected=0,closed=0;
+ const document={hidden:false,getElementById:id=>{if(!fields.has(id))fields.set(id,{style:{},value:'',textContent:''});return fields.get(id);}};
+ const socket={readyState:1,send:x=>sent.push(JSON.parse(x))};
+ const initial={id:'g',playerX:'Charles',playerY:'TestBob',turn:'X',phase:'answer',currentQuestion:{id:8,question:'Question fictive ?'}};
+ const context=vm.createContext({document,WebSocket:{OPEN:1,CLOSED:3},ws:socket,currentUser:'Charles',currentGame:initial,awaitingGameSnapshot:false,resumeGameId:null,starting:false,signingIn:false,signingOut:false,showView:v=>views.push(v),renderGame:()=>rendered.push('board'),renderSage:()=>rendered.push('sage'),showNotification:()=>{},connectWS:()=>{reconnected++;},closeSocket:()=>{closed++;context.ws=null;},setTimeout:fn=>{const id=++nextTimer;timeouts.set(id,fn);return id;},clearTimeout:id=>timeouts.delete(id)});
+ vm.runInContext(html.slice(html.indexOf('    let syncPending='),html.indexOf('    function clearIdentity()')),context);
+ vm.runInContext(html.slice(html.indexOf('    function handleMessage(data)'),html.indexOf('    // -- LOGIN / REG --')),context);
+ const feed=msg=>vm.runInContext('handleMessage('+JSON.stringify(msg)+')',context);
+ vm.runInContext('reconcileGame()',context);assert.equal(sent[0].type,'sync_game');
+ feed({type:'game_sync',gameId:'g',requestId:sent[0].requestId,state:initial});
+ assert.deepEqual(rendered,['sage']); // no board replacement while typing
+ vm.runInContext('wakeConnection()',context);assert.equal(sent.length,2);
+ feed({type:'game_sync',gameId:'g',requestId:sent[1].requestId,state:{...initial,phase:'validate',currentAnswer:'Réponse reçue'}});
+ assert.equal(rendered.at(-1),'board');assert.equal(context.currentGame.currentAnswer,'Réponse reçue');
+ vm.runInContext('reconcileGame()',context);assert.equal(sent.length,3);
+ const timer=[...timeouts.values()][0];timer();assert.equal(closed,1);assert.equal(reconnected,1);assert.equal(context.resumeGameId,'g');
+ assert.match(html,/setInterval\(reconcileGame,4000\)/);assert.match(html,/visibilitychange',wakeConnection/);
 });
