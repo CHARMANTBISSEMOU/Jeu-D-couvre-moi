@@ -296,3 +296,23 @@ test('Vieux Sage: only after both consents, exact score never transmitted, gener
    b.send('sage_consent',{gameId:g.id,enabled:false});assert.equal((await a.next('sage_preferences',m=>!m.consent.Y)).consent.Y,false);
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
+
+test('browser navigation resumes server-side active game after a fresh page, including admin; lobby stays explicit',async()=>{
+ const vm=await import('node:vm');
+ const fields=new Map(),views=[],rendered=[];
+ const document={getElementById:id=>{if(!fields.has(id))fields.set(id,{style:{},innerText:'',value:''});return fields.get(id);}};
+ const context=vm.createContext({document,currentUser:null,isAdmin:false,currentGame:null,awaitingGameSnapshot:false,resumeGameId:null,showView:v=>views.push(v),renderMyData:()=>{},renderGame:()=>rendered.push(vm.runInContext('currentGame.id',context))});
+ vm.runInContext(html.slice(html.indexOf('    function handleMessage(data)'),html.indexOf('    // -- LOGIN / REG --')),context);
+ const feed=msg=>vm.runInContext('handleMessage('+JSON.stringify(msg)+')',context);
+ feed({type:'login_success',name:'Charles',isAdmin:true});
+ assert.equal(views.at(-1),'resume_view');assert.equal(fields.get('btn_go_admin').style.display,'block');
+ feed({type:'user_data',games:[{id:'existing-game',phase:'answer'}]});
+ assert.equal(views.at(-1),'game_view');assert.equal(rendered.at(-1),'existing-game');
+ feed({type:'user_data',games:[{id:'existing-game'}]});
+ assert.equal(rendered.length,1);
+ feed({type:'login_success',name:'Charles',isAdmin:true});feed({type:'user_data',games:[]});
+ assert.equal(views.at(-1),'lobby_view');
+ feed({type:'login_success',name:'Player',isAdmin:false});feed({type:'user_data',games:[{id:'player-game'}]});
+ assert.equal(views.at(-1),'game_view');assert.equal(rendered.at(-1),'player-game');assert.equal(fields.get('btn_go_admin').style.display,'none');
+ assert.match(html,/class="nav-actions"/);assert.doesNotMatch(html,/float: right; margin-top: -/);
+});

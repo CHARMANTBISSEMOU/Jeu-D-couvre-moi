@@ -103,6 +103,9 @@
     
     .flex-row { display: flex; gap: 10px; }
     .flex-row > * { flex: 1; }
+    .nav-actions {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:stretch;}
+    .nav-actions button {flex:1 1 130px;width:auto;margin:0;padding:12px 10px;min-height:44px;}
+    @media(max-width:360px){.container{padding:12px;}.nav-actions button{flex-basis:120px;}}
     
     #notification {
       position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
@@ -178,12 +181,14 @@
       </div>
     </div>
     
+    <div id="resume_view" class="view"><div class="card"><h2>Connexion réussie</h2><p>Récupération de votre partie et de vos défis…</p></div></div>
+    
     <!-- ADMIN VIEW -->
     <div id="admin_view" class="view">
       <h1 style="color: var(--primary);">Panneau Admin</h1>
-      <div style="float: right; margin-top: -50px; display: flex; gap: 10px;">
-        <button class="outline" onclick="showView('lobby_view')" style="width: auto; padding: 8px 15px; margin: 0;">Aller au Lobby</button>
-        <button class="secondary" onclick="logout()" style="width: auto; padding: 8px 15px; margin: 0;">Déconnexion</button>
+      <div class="nav-actions">
+        <button onclick="showView('lobby_view')">← Aller au Lobby</button>
+        <button class="secondary" onclick="logout()">Déconnexion</button>
       </div>
       
       <div class="card">
@@ -224,9 +229,9 @@
     <div id="lobby_view" class="view">
       <h1 style="color: var(--primary);">Le Lobby</h1>
       <p>Bienvenue, <span id="lobby_username" style="color:white; font-weight:bold;"></span> !</p>
-      <div style="float: right; margin-top: -65px; display: flex; gap: 10px;">
-        <button class="outline" id="btn_go_admin" onclick="showView('admin_view')" style="width: auto; padding: 8px 15px; margin: 0; display: none;">Admin</button>
-        <button class="secondary" onclick="logout()" style="width: auto; padding: 8px 15px; margin: 0;">Déconnexion</button>
+      <div class="nav-actions">
+        <button class="outline" id="btn_go_admin" onclick="showView('admin_view')" style="display:none;">Admin</button>
+        <button class="secondary" onclick="logout()">Déconnexion</button>
       </div>
       
       <div class="card">
@@ -247,6 +252,7 @@
     <!-- GAME VIEW -->
     <div id="game_view" class="view">
       <h2 style="color: var(--primary);">Partie contre <span id="game_opponent"></span></h2>
+      <div class="nav-actions"><button class="outline" onclick="goToLobby()">← Lobby (garder la partie)</button></div>
       <div class="card" id="game_board">
         <!-- Dynamic game content goes here -->
       </div>
@@ -277,9 +283,9 @@
     let totalQuestionsCount = 0; // Will receive this from server if needed, or assume large.
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     
-    let reconnectTimer=null, starting=false, signingIn=false, signingOut=false, resumeGameId=null, reconnectDelay=1000;
+    let reconnectTimer=null, starting=false, signingIn=false, signingOut=false, resumeGameId=null, awaitingGameSnapshot=false, reconnectDelay=1000;
     function clearIdentity(){
-      currentUser=null;isAdmin=false;currentGame=null;
+      currentUser=null;isAdmin=false;currentGame=null;awaitingGameSnapshot=false;
       document.getElementById('btn_go_admin').style.display='none';
       document.getElementById('challenge_modal').style.display='none';
       closePlayerCode();
@@ -329,6 +335,11 @@
       document.getElementById(viewId).classList.add('active');
     }
 
+    function goToLobby(){
+      currentGame=null;
+      showView('lobby_view');
+    }
+
     function showNotification(msg) {
       const el = document.getElementById('notification');
       el.innerText = msg;
@@ -363,12 +374,9 @@
           currentUser = data.name;
           isAdmin = data.isAdmin;
           document.getElementById('lobby_username').innerText = currentUser; document.getElementById('login_password').value='';
-          if (isAdmin) {
-            document.getElementById('btn_go_admin').style.display = 'block';
-            showView('admin_view');
-          } else {
-            showView('lobby_view');
-          }
+          document.getElementById('btn_go_admin').style.display = isAdmin?'block':'none';
+          awaitingGameSnapshot=true;
+          showView('resume_view');
           break;
         case 'login_error':
           showNotification(data.message);
@@ -382,7 +390,7 @@
             totalQuestionsCount=data.questionCount;
             document.getElementById('lobby_question_count').textContent=data.questionCount+' questions pour les personnes déjà en couple.';
           }
-          if(!currentGame) renderLobby(data.players);
+          renderLobby(data.players);
           break;
         case 'admin_own_password_changed':
           document.getElementById('admin_current_password').value='';
@@ -407,10 +415,13 @@
           break;
         case 'user_data':
           renderMyData(data);
-          if(resumeGameId){
-            const game=(data.games||[]).find(g=>g.id===resumeGameId);
+          if(awaitingGameSnapshot){
+            awaitingGameSnapshot=false;
+            const games=data.games||[];
+            const game=games.find(g=>g.id===resumeGameId)||games[0];
             resumeGameId=null;
             if(game){currentGame=game;showView('game_view');renderGame();}
+            else{currentGame=null;showView('lobby_view');}
           }
           break;
         case 'sage_update':
@@ -420,6 +431,7 @@
           if(currentGame?.id===data.gameId){Object.assign(currentGame,{sageConsent:data.consent,sageConfigured:data.configured,sageProvider:data.provider,lastAIComment:data.comment,sagePending:data.pending});renderSage();}
           break;
         case 'game_state':
+          awaitingGameSnapshot=false;
           currentGame = data.state;
           showView('game_view');
           renderGame();
