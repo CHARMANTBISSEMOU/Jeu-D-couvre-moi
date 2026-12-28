@@ -306,7 +306,7 @@ test('Vieux Sage: both updated consents, exact score and roles used privately, p
    b.send('play_turn_validate',{gameId:g.id,action:'valid',score:1,feedbackText:'Je pensais que la confiance était plus importante.'});
    const view=(await a.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='X')).state;
    assert.equal(view.score,undefined);assert.equal(view.evaluations,undefined);assert.equal(view.noteSur5,undefined);
-   const sage=await a.next('sage_update');assert.match(sage.comment,/TestSage,.*Charles/);assert.match(sage.comment,/fortement déçu/);assert.match(sage.comment,/Réponse fictive différente/);assert.doesNotMatch(sage.comment,/\?/);assert.match(sage.comment,/Le besoin de confiance/);assert.equal(sage.pending,false);
+   const sage=await a.next('sage_update');assert.match(sage.comment,/TestSage,.*Charles/);assert.match(sage.comment,/fortement déçu/);assert.match(sage.comment,/Conseil concret :/);assert.ok(sage.comment.split(/\s+/).length<=65);assert.doesNotMatch(sage.comment,/\?/);assert.match(sage.comment,/Le besoin de confiance/);assert.equal(sage.pending,false);
    assert.equal((await b.next('sage_update')).comment,sage.comment);
    b.send('sage_consent',{gameId:g.id,enabled:false});assert.equal((await a.next('sage_preferences',m=>!m.consent.Y)).consent.Y,false);
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
@@ -380,7 +380,7 @@ test('active mobile game automatically reconciles without lost local input and r
  const document={hidden:false,getElementById:id=>{if(!fields.has(id))fields.set(id,{style:{},dataset:{},value:'',textContent:''});return fields.get(id);}};
  const socket={readyState:1,send:x=>sent.push(JSON.parse(x))};
  const initial={id:'g',playerX:'Charles',playerY:'TestBob',turn:'X',phase:'answer',currentQuestion:{id:8,question:'Question fictive ?'}};
- const context=vm.createContext({document,WebSocket:{OPEN:1,CLOSED:3},ws:socket,currentUser:'Charles',currentGame:initial,awaitingGameSnapshot:false,resumeGameId:null,starting:false,signingIn:false,signingOut:false,showView:v=>views.push(v),renderGame:()=>rendered.push('board'),renderSage:()=>rendered.push('sage'),showNotification:()=>{},connectWS:()=>{reconnected++;},closeSocket:()=>{closed++;context.ws=null;},setTimeout:fn=>{const id=++nextTimer;timeouts.set(id,fn);return id;},clearTimeout:id=>timeouts.delete(id)});
+ const context=vm.createContext({document,WebSocket:{OPEN:1,CLOSED:3},ws:socket,currentUser:'Charles',currentGame:initial,awaitingGameSnapshot:false,resumeGameId:null,starting:false,signingIn:false,signingOut:false,showView:v=>views.push(v),renderGame:()=>rendered.push('board'),renderSage:()=>rendered.push('sage'),renderSurprise:()=>{},showNotification:()=>{},connectWS:()=>{reconnected++;},closeSocket:()=>{closed++;context.ws=null;},setTimeout:fn=>{const id=++nextTimer;timeouts.set(id,fn);return id;},clearTimeout:id=>timeouts.delete(id)});
  vm.runInContext(html.slice(html.indexOf('    let syncPending='),html.indexOf('    function clearIdentity()')),context);
  vm.runInContext(html.slice(html.indexOf('    function handleMessage(data)'),html.indexOf('    // -- LOGIN / REG --')),context);
  const feed=msg=>vm.runInContext('handleMessage('+JSON.stringify(msg)+')',context);
@@ -406,4 +406,36 @@ test('typing indicator transmits only ephemeral state, stops on leaving the visi
  vm.runInContext('stopTyping()',context);assert.equal(sent.at(-1).typing,false);
  vm.runInContext('noteTyping();document.hidden=true;presenceVisibility()',context);assert.deepEqual(sent.at(-1),{type:'presence_view',visible:false,gameId:'game',typing:false});
  assert.match(html,/partner-presence\[data-state="online"\]/);
+});
+
+test('three validated turns unlock a shared hidden surprise; reveal, skip, persistence, and participant access', {timeout:90000},async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-surprise-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   proc=await start(dir);
+   const admin=await open();await login(admin,'Charles',password);
+   const players=[],pins=[];
+   for(const name of ['TestSurpriseA','TestSurpriseB']){
+     admin.send('admin_create_user',{name});await admin.next('admin_user_created',m=>m.name===name);const pin=(await admin.next('admin_password_show',m=>m.name===name)).password;
+     const c=await open();await login(c,name,pin);players.push(c);pins.push(pin);
+   }
+   const [a,b]=players;a.send('challenge',{targetName:'TestSurpriseB'});const ch=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:ch.id});
+   const g=(await a.next('game_state')).state;await b.next('game_state');
+   let last;
+   for(let i=0;i<3;i++){
+     const [q,r]=i%2?[b,a]:[a,b],turn=i%2?'Y':'X',next=i%2?'X':'Y';
+     q.send('play_turn_choose',{gameId:g.id,number:i+1});await r.next('game_state',m=>m.state.phase==='answer'&&m.state.turn===turn);
+     r.send('play_turn_answer',{gameId:g.id,answer:'Une réponse de recette.'});await q.next('game_state',m=>m.state.phase==='validate'&&m.state.turn===turn);
+     q.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});
+     last=(await r.next('game_state',m=>m.state.phase==='choose'&&m.state.turn===next)).state;
+     if(i<2)assert.equal(last.surprise,null);
+   }
+   const sealed=last.surprise;assert.ok(sealed.id);assert.equal(sealed.revealed,false);assert.equal(sealed.cardIndex,undefined);assert.equal(sealed.text,undefined);
+   admin.send('reveal_surprise',{gameId:g.id,surpriseId:sealed.id});await admin.next('game_error');
+   a.send('reveal_surprise',{gameId:g.id,surpriseId:sealed.id});const revealed=(await b.next('game_state',m=>m.state.surprise?.revealed)).state;
+   assert.equal(revealed.turn,last.turn);assert.equal(revealed.phase,'choose');assert.ok(revealed.surprise.title&&revealed.surprise.text);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
+   const resumed=await open();await login(resumed,'TestSurpriseA',pins[0]);const saved=(await resumed.next('user_data')).games[0];assert.deepEqual(saved.surprise,revealed.surprise);
+   resumed.send('dismiss_surprise',{gameId:g.id,surpriseId:sealed.id});const cleared=(await resumed.next('game_state',m=>m.state.surprise===null)).state;assert.equal(cleared.turn,last.turn);assert.equal(cleared.phase,'choose');
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });

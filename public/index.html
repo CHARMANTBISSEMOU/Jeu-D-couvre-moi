@@ -107,6 +107,11 @@
     .nav-actions button {flex:1 1 130px;width:auto;margin:0;padding:12px 10px;min-height:44px;}
     @media(max-width:360px){.container{padding:12px;}.nav-actions button{flex-basis:120px;}}
     
+    .surprise-card {background:linear-gradient(135deg,#362044,#241a36);border:1px solid #aa7ed4;padding:15px;}
+    .surprise-card h3 {color:#f3d5ff;font-size:1rem;margin:0 0 8px;}
+    .surprise-card p {color:#f2e4ff;margin:0 0 10px;white-space:pre-wrap;}
+    .surprise-card .flex-row button {padding:10px;margin:0;font-size:.85rem;}
+    .surprise-card[hidden],.surprise-card [hidden] {display:none !important;}
     .partner-presence {display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text-muted);margin:0 0 14px;}
     .partner-dot {width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#777;}
     .partner-presence[data-state="online"],.partner-presence[data-state="typing"] {color:#92e6a5;}
@@ -294,6 +299,14 @@
         </details>
         <button class="outline sage-consent" id="sage_consent_button" onclick="toggleSage()">Autoriser l’analyse personnalisée</button>
       </section>
+      <section class="card surprise-card" id="surprise_card" hidden aria-label="Surprise de couple">
+        <h3 id="surprise_title">🎁 Une surprise vous attend</h3>
+        <p id="surprise_text">Un petit moment de complicité, facultatif.</p>
+        <div class="flex-row">
+          <button id="surprise_open" onclick="surpriseAction('reveal_surprise')">Ouvrir</button>
+          <button class="outline" id="surprise_skip" onclick="surpriseAction('dismiss_surprise')">Passer</button>
+        </div>
+      </section>
       <div class="card" id="player_comment_card" style="display:none">
         <h3>Commentaire du partenaire</h3><p id="player_comment_text"></p>
       </div>
@@ -358,6 +371,7 @@
       currentGame=g;
       if(open)showView('game_view');
       if(changed)renderGame();else renderSage();
+      renderSurprise();
       setSyncStatus('● En direct');
     }
     function reconcileGame(){
@@ -858,6 +872,17 @@
     function playJoker(jokerType){
       const label=jokerType==='miroir'?'Retourner la question à votre partenaire ?':'Passer cette question ?';
       if(confirm(label+" Ce joker ne peut être utilisé qu’une fois par partie."))send('play_turn_joker',{gameId:currentGame.id,jokerType});
+    }
+    function renderSurprise(){
+      const card=document.getElementById('surprise_card'),s=currentGame?.surprise;
+      card.hidden=!s;if(!s)return;
+      document.getElementById('surprise_title').textContent=s.revealed?'🎁 '+s.title:'🎁 Une surprise vous attend';
+      document.getElementById('surprise_text').textContent=s.revealed?s.text:'Un petit moment de complicité, facultatif.';
+      document.getElementById('surprise_open').hidden=Boolean(s.revealed);
+      document.getElementById('surprise_skip').textContent=s.revealed?'Continuer le jeu':'Passer';
+    }
+    function surpriseAction(type){
+      const s=currentGame?.surprise;if(s)send(type,{gameId:currentGame.id,surpriseId:s.id});
     }
     function renderSage(){
       if(!currentGame)return;
