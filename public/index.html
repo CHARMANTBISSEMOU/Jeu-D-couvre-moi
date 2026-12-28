@@ -250,6 +250,18 @@
       <div class="card" id="game_board">
         <!-- Dynamic game content goes here -->
       </div>
+      <div class="card" id="player_comment_card" style="display:none">
+        <h3>Commentaire du partenaire</h3><p id="player_comment_text"></p>
+      </div>
+      <div class="card" id="sage_card">
+        <h3>Le Vieux Sage</h3>
+        <p id="sage_status"></p>
+        <p id="sage_comment" style="white-space:pre-wrap;"></p>
+        <details><summary>Analyse IA et confidentialité</summary>
+          <p>Si vous acceptez tous les deux, les questions, réponses et le ressenti général de l’évaluation sont envoyés au fournisseur affiché ci-dessus pour générer les commentaires. La note exacte et les noms ne sont pas transmis. Vous pouvez continuer sans IA.</p>
+          <button class="outline" id="sage_consent_button" onclick="toggleSage()">Autoriser l’analyse IA</button>
+        </details>
+      </div>
       <button class="danger" onclick="leaveGame()">Quitter la partie</button>
     </div>
     
@@ -400,6 +412,12 @@
             resumeGameId=null;
             if(game){currentGame=game;showView('game_view');renderGame();}
           }
+          break;
+        case 'sage_update':
+          if(currentGame?.id===data.gameId){currentGame.lastAIComment=data.comment;currentGame.sagePending=data.pending;renderSage();}
+          break;
+        case 'sage_preferences':
+          if(currentGame?.id===data.gameId){Object.assign(currentGame,{sageConsent:data.consent,sageConfigured:data.configured,sageProvider:data.provider,lastAIComment:data.comment,sagePending:data.pending});renderSage();}
           break;
         case 'game_state':
           currentGame = data.state;
@@ -629,9 +647,14 @@
             <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
               <strong>${escapeHTML(g.currentQuestion.question)}</strong>
             </div>
+            ${g.validationFeedback ? `<p style="color:var(--warning)">${escapeHTML(g.validationFeedback)}</p>` : ''}
             <p>Répondez à la question :</p>
             <textarea id="game_answer" rows="4" placeholder="Votre réponse..."></textarea>
             <button onclick="playAnswer()">Envoyer la réponse</button>
+            <div class="flex-row">
+              <button class="outline" onclick="playJoker('miroir')" ${(g.jokers?.[currentUser===g.playerX?'X':'Y']?.miroir??1)===0?'disabled':''}>🪞 Miroir (${g.jokers?.[currentUser===g.playerX?'X':'Y']?.miroir??1})</button>
+              <button class="outline" onclick="playJoker('esquive')" ${(g.jokers?.[currentUser===g.playerX?'X':'Y']?.esquive??1)===0?'disabled':''}>Esquive (${g.jokers?.[currentUser===g.playerX?'X':'Y']?.esquive??1})</button>
+            </div>
           `;
         } else {
           html = `
@@ -652,6 +675,17 @@
               <em>"${escapeHTML(g.currentQuestion.question)}"</em><br><br>
               <strong>${escapeHTML(g.currentAnswer)}</strong>
             </div>
+            <label for="game_score">Votre évaluation secrète (sur 5)</label>
+            <select id="game_score" style="width:100%;padding:12px;margin:8px 0;border-radius:8px;">
+              <option value="">Choisissez votre note</option>
+              <option value="1">★ 1 — Très insatisfait(e)</option>
+              <option value="2">★★ 2 — Plutôt insatisfait(e)</option>
+              <option value="3">★★★ 3 — Avis partagé</option>
+              <option value="4">★★★★ 4 — Plutôt satisfait(e)</option>
+              <option value="5">★★★★★ 5 — Très satisfait(e)</option>
+            </select>
+            <label for="game_feedback">Votre commentaire (facultatif, visible par votre partenaire)</label>
+            <textarea rows="3" id="game_feedback" maxlength="1000" placeholder="Expliquez votre ressenti ou posez une question complémentaire…"></textarea>
             <button class="success" onclick="playValidate('valid')">✅ Valider (Tour suivant)</button>
             <div class="flex-row">
               <button class="warning" style="background:var(--warning); color:#000;" onclick="playValidate('details')">🔄 Demander plus de détails</button>
@@ -669,7 +703,12 @@
         }
       }
       
-      board.innerHTML = html;
+      board.innerHTML = (g.lastAction?`<p style="color:var(--warning)">${escapeHTML(g.lastAction)}</p>`:'')+html;
+      renderSage();
+      const card=document.getElementById('player_comment_card');
+      card.style.display=g.lastPlayerComment?'block':'none';
+      document.getElementById('player_comment_text').textContent=g.lastPlayerComment?.text||'';
+
     }
 
     function playChoose() {
@@ -685,7 +724,27 @@
     }
     
     function playValidate(action) {
-      send('play_turn_validate', { gameId: currentGame.id, action });
+      const score=Number(document.getElementById('game_score')?.value);
+      if(action==='valid'&&(!Number.isInteger(score)||score<1||score>5))return showNotification("Choisissez une note de 1 à 5.");
+      const feedbackText=document.getElementById('game_feedback')?.value.trim()||'';
+      send('play_turn_validate', { gameId: currentGame.id, action, score, feedbackText });
+    }
+    function playJoker(jokerType){
+      const label=jokerType==='miroir'?'Retourner la question à votre partenaire ?':'Passer cette question ?';
+      if(confirm(label+" Ce joker ne peut être utilisé qu’une fois par partie."))send('play_turn_joker',{gameId:currentGame.id,jokerType});
+    }
+    function renderSage(){
+      if(!currentGame)return;
+      const g=currentGame,side=currentUser===g.playerX?'X':'Y',consent=g.sageConsent||{};
+      document.getElementById('sage_status').textContent=!g.sageConfigured?'IA non configurée : le jeu continue normalement.':consent.X&&consent.Y?'Analyse IA ('+g.sageProvider+') autorisée par les deux joueurs.':consent[side]?'Analyse IA ('+g.sageProvider+') : en attente de l’accord de votre partenaire.':'Analyse IA facultative via '+g.sageProvider+'.';
+      document.getElementById('sage_comment').textContent=g.lastAIComment||'';
+      const btn=document.getElementById('sage_consent_button');btn.disabled=!g.sageConfigured&&!consent[side];btn.textContent=consent[side]?'Retirer mon accord':'Autoriser l’analyse IA';
+    }
+    function toggleSage(){
+      const side=currentUser===currentGame.playerX?'X':'Y';
+      const enabled=!currentGame.sageConsent?.[side];
+      if(enabled&&!confirm("Autorisez-vous l’envoi de vos questions et réponses à "+currentGame.sageProvider+" pour l’interprétation du Vieux Sage ?"))return;
+      send('sage_consent',{gameId:currentGame.id,enabled});
     }
 
     function leaveGame() {

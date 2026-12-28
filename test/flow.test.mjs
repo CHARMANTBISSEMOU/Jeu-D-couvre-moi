@@ -86,7 +86,7 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
     await bob.next('game_state',m=>m.state.phase==='answer');
     bob.send('play_turn_answer',{gameId:game.id,answer:'Réponse fictive détaillée'});
     await alice.next('game_state',m=>m.state.currentAnswer==='Réponse fictive détaillée');
-    alice.send('play_turn_validate',{gameId:game.id,action:'valid'});
+    alice.send('play_turn_validate',{gameId:game.id,action:'valid',score:4});
     const turn=(await bob.next('game_state',m=>m.state.phase==='choose')).state;
     assert.equal(turn.turn,'Y');assert.deepEqual(turn.usedQuestionIds,[question.id]);
     assert.equal(question.context,'couple_etabli');
@@ -236,5 +236,63 @@ test('offline challenge is stored, delivered on login after restart and accepted
    const page=await (await request('/')).text();
    assert.match(page,/if \(p.status !== 'in_game'\)/);
    assert.match(page,/retrouvera le défi à sa prochaine connexion/);
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('mirror, dodge, private rating and player feedback persist and enforce participant roles', {timeout:90000},async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-mirror-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   proc=await start(dir);
+   const a=await open();await login(a,'Charles',password);
+   a.send('admin_create_user',{name:'PlayerB'});await a.next('admin_user_created');const pin=(await a.next('admin_password_show')).password;
+   const b=await open();await login(b,'PlayerB',pin);
+   a.send('challenge',{targetName:'PlayerB'});const challenge=(await b.next('challenge_received')).challenge;
+   b.send('accept_challenge',{id:challenge.id});const game=(await a.next('game_state')).state;await b.next('game_state');
+   a.send('play_turn_choose',{gameId:game.id,number:1});const original=(await b.next('game_state',m=>m.state.phase==='answer')).state;await a.next('game_state',m=>m.state.phase==='answer');
+   a.send('play_turn_joker',{gameId:game.id,jokerType:'miroir'});await a.next('game_error');
+   b.send('play_turn_joker',{gameId:game.id,jokerType:'miroir'});const mirrored=(await a.next('game_state',m=>m.state.turn==='Y')).state;
+   assert.equal(mirrored.currentQuestion.id,original.currentQuestion.id);assert.equal(mirrored.jokers.Y.miroir,0);assert.equal(mirrored.phase,'answer');
+   a.send('play_turn_answer',{gameId:game.id,answer:'Réponse fictive'});await b.next('game_state',m=>m.state.phase==='validate');
+   b.send('play_turn_validate',{gameId:game.id,action:'valid',score:6});await b.next('game_error');
+   b.send('play_turn_validate',{gameId:game.id,action:'details',feedbackText:'Un exemple, s’il te plaît.'});
+   const detail=(await a.next('game_state',m=>m.state.validationFeedback?.includes('Un exemple'))).state;assert.equal(detail.phase,'answer');
+   a.send('play_turn_answer',{gameId:game.id,answer:'Exemple fictif'});await b.next('game_state',m=>m.state.currentAnswer==='Exemple fictif');
+   b.send('play_turn_validate',{gameId:game.id,action:'valid',score:2,feedbackText:'Merci pour ta réponse.'});
+   const reviewed=(await a.next('game_state',m=>m.state.phase==='choose'&&m.state.lastPlayerComment)).state;
+   assert.equal(reviewed.lastPlayerComment.text,'Merci pour ta réponse.');assert.equal(reviewed.score,undefined);assert.equal(reviewed.evaluations,undefined);assert.equal(reviewed.sageConfigured,false);
+   a.send('play_turn_choose',{gameId:game.id,number:2});await b.next('game_state',m=>m.state.phase==='answer'&&m.state.currentQuestion?.id!==original.currentQuestion.id);
+   b.send('play_turn_joker',{gameId:game.id,jokerType:'miroir'});await b.next('game_error');
+   b.send('play_turn_joker',{gameId:game.id,jokerType:'esquive'});const skipped=(await a.next('game_state',m=>m.state.lastAction?.includes('Esquive'))).state;assert.equal(skipped.currentQuestion,null);assert.equal(skipped.jokers.Y.esquive,0);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
+   const returned=await open();await login(returned,'PlayerB',pin);const saved=(await returned.next('user_data')).games[0];
+   assert.equal(saved.jokers.Y.miroir,0);assert.equal(saved.jokers.Y.esquive,0);assert.equal(saved.lastPlayerComment.text,'Merci pour ta réponse.');assert.equal(saved.evaluations,undefined);
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('Vieux Sage: only after both consents, exact score never transmitted, generated commentary delivered', {timeout:90000},async()=>{
+ const source=workerSource.replace('sageProvider(){return this.env.AI?', 'sageProvider(){return true?')
+    .replace('await this.env.AI.run(', 'await (async (model,input)=>{const data=JSON.parse(input.messages[1].content);if(Object.keys(data).sort().join(",")!=="question,reponse,ressenti"||data.ressenti!=="plutôt satisfait")throw Error("unexpected payload");return {response:"Prenez le temps de vous écouter."};})(');
+ const built=await build({stdin:{contents:source,resolveDir:join(root,'src'),sourcefile:'worker-stub-ai.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-sage-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   proc=await start(dir,built.outputFiles[0].text);
+   const a=await open();await login(a,'Charles',password);
+   a.send('admin_create_user',{name:'TestSage'});await a.next('admin_user_created');const pin=(await a.next('admin_password_show')).password;
+   const b=await open();await login(b,'TestSage',pin);
+   a.send('challenge',{targetName:'TestSage'});const c=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:c.id});
+   const g=(await a.next('game_state')).state;await b.next('game_state');assert.equal(g.sageProvider,'Cloudflare');
+   a.send('sage_consent',{gameId:g.id,enabled:true});await a.next('sage_preferences');await b.next('sage_preferences');
+   a.send('play_turn_choose',{gameId:g.id,number:1});await b.next('game_state',m=>m.state.phase==='answer');
+   b.send('play_turn_answer',{gameId:g.id,answer:'Exemple fictif'});await a.next('game_state',m=>m.state.phase==='validate');
+   a.send('play_turn_validate',{gameId:g.id,action:'valid',score:5});
+   const without=(await a.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='Y')).state;assert.equal(without.sagePending,false);assert.equal(without.lastAIComment,null);
+   b.send('sage_consent',{gameId:g.id,enabled:true});await b.next('sage_preferences',m=>m.consent.X&&m.consent.Y);
+   b.send('play_turn_choose',{gameId:g.id,number:1});await a.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='Y');
+   a.send('play_turn_answer',{gameId:g.id,answer:'Réponse fictive différente'});await b.next('game_state',m=>m.state.currentAnswer==='Réponse fictive différente');
+   b.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});
+   const sage=await a.next('sage_update');assert.equal(sage.comment,'Prenez le temps de vous écouter.');assert.equal(sage.pending,false);
+   b.send('sage_consent',{gameId:g.id,enabled:false});assert.equal((await a.next('sage_preferences',m=>!m.consent.Y)).consent.Y,false);
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });

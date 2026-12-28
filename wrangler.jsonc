@@ -6,5 +6,6 @@
   "durable_objects": { "bindings": [{ "name": "GAME", "class_name": "GameHub" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameHub"] }],
   "workers_dev": true,
+  "ai": { "binding": "AI" },
   "vars": { "ADMIN_NAME": "Charles" }
 }
