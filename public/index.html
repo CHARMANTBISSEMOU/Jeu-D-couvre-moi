@@ -176,6 +176,14 @@
       </div>
       
       <div class="card">
+        <details>
+          <summary>Modifier mon mot de passe</summary>
+          <input type="password" id="admin_current_password" placeholder="Mot de passe actuel" autocomplete="current-password">
+          <input type="password" id="admin_new_password" placeholder="Nouveau mot de passe (10 caractères minimum)" autocomplete="new-password" minlength="10">
+          <button onclick="changeAdminPassword()">Enregistrer le nouveau mot de passe</button>
+        </details>
+      </div>
+      <div class="card">
         <h3>Demandes en attente</h3>
         <div id="admin_pending_list">Aucune demande.</div>
       </div>
@@ -301,6 +309,11 @@
         case 'lobby_update':
           if(!currentGame) renderLobby(data.players);
           break;
+        case 'admin_own_password_changed':
+          document.getElementById('admin_current_password').value='';
+          document.getElementById('admin_new_password').value='';
+          showNotification('Mot de passe modifié. Les autres sessions ont été déconnectées.');
+          break;
         case 'admin_password_show':
           alert(`Nouveau mot de passe pour ${data.name} : ${data.password}\nVeuillez le noter, il ne sera plus affiché.`);
           break;
@@ -330,6 +343,14 @@
       const name = document.getElementById('login_name').value.trim();
       const password = document.getElementById('login_password').value.trim();
       if(name && password) send('login', { name, password });
+    }
+    function changeAdminPassword() {
+      if(!isAdmin) return;
+      const currentPassword=document.getElementById('admin_current_password').value.trim();
+      const newPassword=document.getElementById('admin_new_password').value.trim();
+      if(!currentPassword || newPassword.length<10) return showNotification('Renseignez les deux mots de passe (10 caractères minimum pour le nouveau).');
+      if(currentPassword===newPassword) return showNotification('Choisissez un mot de passe différent.');
+      send('admin_change_own_password',{currentPassword,newPassword});
     }
     function requestAccount() {
       const name = document.getElementById('reg_name').value.trim();

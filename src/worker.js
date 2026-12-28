@@ -149,6 +149,17 @@ export class GameHub extends DurableObject {
         const u=this.get("user",d.name);if(!u||u.isAdmin)return this.err(ws,"Compte introuvable.");
         const password=random(12);this.put("user",u.name,{...u,epoch:(u.epoch||0)+1,...await passwordHash(password)});
         this.invalidate(u.name);this.send(ws,{type:"admin_password_show",name:u.name,password});this.admin();this.lobby();
+      } else if(type==="admin_change_own_password") {
+        const current=safeText(d.currentPassword,128), next=safeText(d.newPassword,128);
+        if(!current||!next||next.length<10||same(current,next))return this.err(ws,"Choisissez un nouveau mot de passe de 10 caractères au moins.");
+        if(!this.rate("admin-password:"+name,5,300000))return this.err(ws,"Trop de tentatives. Réessayez plus tard.");
+        const verified=await passwordHash(current,user.salt);
+        if(!same(verified.hash,user.hash))return this.err(ws,"Mot de passe actuel incorrect.");
+        const updated={...user,epoch:(user.epoch||0)+1,...await passwordHash(next)};
+        this.put("user",name,updated);
+        ws.serializeAttachment({ip,name,epoch:updated.epoch});
+        for(const other of this.sockets())if(other!==ws&&other.deserializeAttachment()?.name===name){try{other.close(1008,"Reconnectez-vous");}catch{}}
+        this.send(ws,{type:"admin_own_password_changed"});this.lobby();
       } else if(type==="admin_delete_user") {
         const u=this.get("user",d.name);if(!u || u.isAdmin)return this.err(ws,"Compte protégé ou introuvable.");
         this.remove("user",u.name);this.invalidate(u.name);

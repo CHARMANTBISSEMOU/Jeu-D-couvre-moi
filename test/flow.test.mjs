@@ -71,5 +71,15 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
     const resumed=await re.next('user_data');assert.equal(resumed.games[0].id,game.id);assert.equal(resumed.games[0].turn,'Y');
     re.send('leave_game',{gameId:game.id});await re.next('game_cancelled');
     re.send('admin_delete_user',{name:'TestAlice'});await re.next('error');
+    re.send('admin_change_own_password',{currentPassword:creds.TestBob,newPassword:'FictitiousOnly67890'});await re.next('error');
+    const owner=await client();clients.push(owner);await login(owner,'Charles',password);
+    const extra=await client();clients.push(extra);await login(extra,'Charles',password);
+    owner.send('admin_change_own_password',{currentPassword:'IncorrectTestPassword',newPassword:'FictitiousOnly67890'});await owner.next('error');
+    owner.send('admin_change_own_password',{currentPassword:password,newPassword:'tiny'});await owner.next('error');
+    owner.send('admin_change_own_password',{currentPassword:password,newPassword:'FictitiousOnly67890'});await owner.next('admin_own_password_changed');
+    const old=await client();clients.push(old);old.send('login',{name:'Charles',password});await old.next('login_error');
+    const fresh=await client();clients.push(fresh);await login(fresh,'Charles','FictitiousOnly67890');
+    assert.ok((await fresh.next('admin_update')).users.find(u=>u.name==='Charles').isAdmin);
+    assert.ok((await fresh.next('lobby_update')).players.some(u=>u.name==='TestAlice'));
   } finally {for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
