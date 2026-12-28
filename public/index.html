@@ -145,9 +145,10 @@
       <div class="card">
         <h1 style="text-align: center; color: var(--primary);">Découvre-moi</h1>
         <p style="text-align: center;">Connectez-vous pour jouer.</p>
-        <input type="text" id="login_name" placeholder="Prénom">
-        <input type="password" id="login_password" placeholder="Mot de passe">
-        <button onclick="login()">Se connecter</button>
+        <input type="text" id="login_name" placeholder="Prénom" autocomplete="username">
+        <input type="password" id="login_password" placeholder="Mot de passe" autocomplete="current-password">
+        <button id="login_button" onclick="login()">Se connecter</button>
+        <p style="font-size: 0.9em; text-align:center;">Votre session est conservée sur cet appareil et renouvelée à chaque ouverture.</p>
         <p style="text-align: center; margin-top: 20px;">
           Pas encore de compte ? <br><br>
           <button class="outline" onclick="showView('register_view')">Demander un accès</button>
@@ -247,22 +248,51 @@
     let totalQuestionsCount = 0; // Will receive this from server if needed, or assume large.
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     
-    function connectWS() {
-      ws = new WebSocket(`${protocol}//${location.host}/ws`);
-      ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        handleMessage(data);
-      };
-      ws.onclose = () => {
-        currentUser = null; isAdmin = false; currentGame = null;
-        document.getElementById('btn_go_admin').style.display = 'none';
-        document.getElementById('challenge_modal').style.display = 'none';
-        showView('login_view');
-        showNotification("Connexion perdue. Reconnectez-vous pour reprendre vos parties.");
-        setTimeout(connectWS, 2000);
-      };
+    let reconnectTimer=null, starting=false, signingIn=false, signingOut=false, resumeGameId=null, reconnectDelay=1000;
+    function clearIdentity(){
+      currentUser=null;isAdmin=false;currentGame=null;
+      document.getElementById('btn_go_admin').style.display='none';
+      document.getElementById('challenge_modal').style.display='none';
+    }
+    function closeSocket(){
+      const old=ws;ws=null;
+      if(old){old.onclose=null;old.onmessage=null;try{old.close();}catch{}}
+    }
+    function scheduleReconnect(){
+      if(reconnectTimer||signingIn||signingOut)return;
+      reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectWS();},reconnectDelay);
+      reconnectDelay=Math.min(reconnectDelay*2,15000);
+    }
+    async function connectWS(refresh=true) {
+      if(starting||signingOut)return;
+      starting=true;
+      try{
+        if(refresh)try{await fetch('/session/refresh',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch{}
+        if(signingOut)return;
+        closeSocket();
+        const socket=new WebSocket(`${protocol}//${location.host}/ws`);
+        ws=socket;
+        socket.onmessage=event=>{
+          if(ws!==socket)return;
+          const data=JSON.parse(event.data);
+          handleMessage(data);
+        };
+        socket.onopen=()=>{if(ws===socket)reconnectDelay=1000;};
+        socket.onclose=()=>{
+          if(ws!==socket)return;
+          resumeGameId=currentGame?.id||resumeGameId;
+          clearIdentity();
+          if(!signingIn&&!signingOut){
+            showNotification("Connexion interrompue. Reconnexion automatique…");
+            scheduleReconnect();
+          }
+        };
+      }catch{scheduleReconnect();}
+      finally{starting=false;}
     }
     connectWS();
+    window.addEventListener('online',()=>{if(!ws||ws.readyState===WebSocket.CLOSED)connectWS();});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!ws||ws.readyState===WebSocket.CLOSED))connectWS();});
 
     function showView(viewId) {
       document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
@@ -277,13 +307,17 @@
     }
     
     function send(type, payload = {}) {
-      if (ws.readyState === WebSocket.OPEN) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type, ...payload }));
       } else showNotification('Connexion en cours. Réessayez dans quelques secondes.');
     }
 
     function handleMessage(data) {
       switch(data.type) {
+        case 'session_missing':
+          clearIdentity();resumeGameId=null;
+          if(!document.getElementById('register_view').classList.contains('active'))showView('login_view');
+          break;
         case 'error':
         case 'game_error':
           showNotification('Erreur : ' + data.message);
@@ -336,6 +370,11 @@
           break;
         case 'user_data':
           renderMyData(data);
+          if(resumeGameId){
+            const game=(data.games||[]).find(g=>g.id===resumeGameId);
+            resumeGameId=null;
+            if(game){currentGame=game;showView('game_view');renderGame();}
+          }
           break;
         case 'game_state':
           currentGame = data.state;
@@ -350,10 +389,22 @@
     }
 
     // -- LOGIN / REG --
-    function login() {
-      const name = document.getElementById('login_name').value.trim();
-      const password = document.getElementById('login_password').value.trim();
-      if(name && password) send('login', { name, password });
+    async function login() {
+      const name=document.getElementById('login_name').value.trim();
+      const passwordField=document.getElementById('login_password');
+      const password=passwordField.value.trim();
+      if(!name||!password)return showNotification("Renseignez les deux champs.");
+      if(signingIn||starting||signingOut)return showNotification("Connexion en cours…");
+      signingIn=true;document.getElementById('login_button').disabled=true;
+      clearTimeout(reconnectTimer);reconnectTimer=null;
+      try{
+        const response=await fetch('/session/login',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,password})});
+        const result=await response.json();
+        if(!response.ok)return showNotification(result.message||"Connexion refusée.");
+        passwordField.value='';resumeGameId=null;clearIdentity();closeSocket();
+        await connectWS(false);
+      }catch{showNotification("Connexion impossible. Vérifiez votre accès Internet.");}
+      finally{signingIn=false;document.getElementById('login_button').disabled=false;if(!ws||ws.readyState===WebSocket.CLOSED)scheduleReconnect();}
     }
     function changeAdminPassword() {
       if(!isAdmin) return;
@@ -373,9 +424,18 @@
       
 
     }
-    function logout() {
-      // Lazy logout by refreshing
-      location.reload();
+    async function logout() {
+      if(signingOut)return;
+      signingOut=true;clearTimeout(reconnectTimer);reconnectTimer=null;
+      try{
+        const response=await fetch('/session/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});
+        if(!response.ok)throw Error("logout");
+        closeSocket();clearIdentity();resumeGameId=null;
+        document.getElementById('login_password').value='';
+        showView('login_view');
+        showNotification("Vous êtes déconnecté.");
+      }catch{showNotification("Déconnexion non confirmée. Vérifiez votre connexion et réessayez.");}
+      finally{signingOut=false;if(!ws||ws.readyState===WebSocket.CLOSED)connectWS(false);}
     }
 
     // -- ADMIN --

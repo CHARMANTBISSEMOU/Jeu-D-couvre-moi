@@ -9,6 +9,21 @@ const random = (size = 16) => toHex(crypto.getRandomValues(new Uint8Array(size))
 const cleanName = name => typeof name === "string" && /^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u.test(name.trim()) ? name.trim() : null;
 const safeText = (x, max) => typeof x === "string" && x.trim().length > 0 && x.trim().length <= max ? x.trim() : null;
 const same = (a,b) => { if (a.length !== b.length) return false; let d=0; for (let i=0;i<a.length;i++) d |= a.charCodeAt(i)^b.charCodeAt(i); return d===0; };
+const SESSION_SECONDS=90*24*60*60;
+const COOKIE="__Host-decouvre_session";
+const cookie=(token="",seconds=SESSION_SECONDS)=>COOKIE+"="+token+"; Path=/; Max-Age="+seconds+"; HttpOnly; Secure; SameSite=Strict";
+function tokenFrom(request){
+  const raw=request.headers.get("Cookie")||"";
+  const found=raw.split(";").map(x=>x.trim()).find(x=>x.startsWith(COOKIE+"="));
+  const token=found?.slice(COOKIE.length+1);
+  return token&&/^[0-9a-f]{64}$/.test(token)?token:null;
+}
+const tokenDigest=async token=>toHex(await crypto.subtle.digest("SHA-256",encoder.encode(token)));
+function sessionResponse(status,message,setCookie){
+  const headers={"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+  if(setCookie)headers["Set-Cookie"]=setCookie;
+  return new Response(JSON.stringify({ok:status>=200&&status<300,message}),{status,headers});
+}
 async function passwordHash(password, salt=random()) {
   const k=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromHex(salt),iterations:100000,hash:"SHA-256"},k,256);
@@ -22,6 +37,11 @@ export default {
       const origin=request.headers.get("Origin");
       if (origin && origin!==url.origin) return new Response("Origine refusée", {status:403});
       if (!["/","/ws"].includes(url.pathname)) return new Response("Introuvable",{status:404});
+      return env.GAME.getByName("decouvre-moi-v1").fetch(request);
+    }
+    if (["/session/login","/session/refresh","/session/logout"].includes(url.pathname)) {
+      if(request.method!=="POST")return sessionResponse(405,"Méthode refusée.");
+      if(request.headers.get("Origin")!==url.origin)return sessionResponse(403,"Origine refusée.");
       return env.GAME.getByName("decouvre-moi-v1").fetch(request);
     }
     if (url.pathname === "/health") return new Response("OK",{headers:{"Cache-Control":"no-store"}});
@@ -42,6 +62,8 @@ export class GameHub extends DurableObject {
     this.ctx=ctx; this.env=env; this.sql=ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS records (kind TEXT NOT NULL, id TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(kind,id))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, name TEXT NOT NULL, epoch INTEGER NOT NULL, expires INTEGER NOT NULL)");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS sessions_name ON sessions(name)");
     if(!this.get("meta","couple_questions_v1")) {
       this.ctx.storage.transactionSync(()=>{
         // Archive unchanged legacy questions only; preserve administrator additions/edits and active games.
@@ -74,7 +96,65 @@ export class GameHub extends DurableObject {
   send(ws,data) { try { ws.send(JSON.stringify(data)); } catch {} }
   err(ws,message,type="error") { this.send(ws,{type,message}); }
   sockets() { return this.ctx.getWebSockets(); }
-  user(ws) { const a=ws.deserializeAttachment(); if(!a?.name) return null; const u=this.get("user",a.name); return u && a.epoch === (u.epoch||0) ? u:null; }
+  session(id) {
+    if(!id)return null;
+    const row=this.sql.exec("SELECT * FROM sessions WHERE id=? AND expires>?",id,Date.now()).toArray()[0];
+    if(!row)return null;
+    const user=this.get("user",row.name);
+    return user && (user.epoch||0)===row.epoch ? {row,user}:null;
+  }
+  user(ws) {
+    const a=ws.deserializeAttachment();if(!a?.name)return null;
+    if(a.sessionId)return this.session(a.sessionId)?.user||null;
+    const u=this.get("user",a.name);return u&&a.epoch===(u.epoch||0)?u:null;
+  }
+  async authenticate(name,password,ip) {
+    name=cleanName(name);password=safeText(password,128);
+    if(!name||!password||!this.rate("login:"+ip,20,300000)||!this.rate("login-name:"+name,10,300000))return null;
+    let user=this.get("user",name);
+    const adminName=this.env.ADMIN_NAME||"Charles";
+    if(!user&&name===adminName&&typeof this.env.ADMIN_PASSWORD==="string"&&this.env.ADMIN_PASSWORD.length>=16&&same(password,this.env.ADMIN_PASSWORD)){
+      user={name,isAdmin:true,epoch:0,...await passwordHash(password)};this.put("user",name,user);
+    }
+    const hashed=await passwordHash(password,user?.salt||"00000000000000000000000000000000");
+    return user&&same(user.hash,hashed.hash)?user:null;
+  }
+  sendLogin(ws,user) {
+    this.send(ws,{type:"login_success",name:user.name,isAdmin:user.isAdmin});
+    this.userData(user.name);this.lobby();if(user.isAdmin)this.admin();
+  }
+  revokeSession(id) {
+    if(!id)return;
+    this.sql.exec("DELETE FROM sessions WHERE id=?",id);
+    for(const ws of this.sockets())if(ws.deserializeAttachment()?.sessionId===id){try{ws.close(1008,"Session terminée");}catch{}}
+  }
+  async sessionRequest(req,ip) {
+    const path=new URL(req.url).pathname, token=tokenFrom(req), id=token?await tokenDigest(token):null;
+    if(path==="/session/logout"){
+      this.revokeSession(id);return sessionResponse(200,"Déconnecté.",cookie("",0));
+    }
+    if(path==="/session/refresh"){
+      const session=this.session(id);
+      if(!session)return sessionResponse(401,"Session absente ou expirée.",cookie("",0));
+      this.sql.exec("UPDATE sessions SET expires=? WHERE id=?",Date.now()+SESSION_SECONDS*1000,id);
+      return sessionResponse(200,"Session restaurée.",cookie(token));
+    }
+    if(!this.rate("session-http:"+ip,30,300000))return sessionResponse(429,"Trop de tentatives. Réessayez plus tard.");
+    if(!(req.headers.get("Content-Type")||"").toLowerCase().startsWith("application/json"))return sessionResponse(415,"Format invalide.");
+    if(Number(req.headers.get("Content-Length")||0)>2048)return sessionResponse(413,"Requête trop grande.");
+    let d;try{const raw=await req.text();if(raw.length>2048)return sessionResponse(413,"Requête trop grande.");d=JSON.parse(raw);}catch{return sessionResponse(400,"Requête invalide.");}
+    if(!d||typeof d!=="object")return sessionResponse(400,"Requête invalide.");
+    const user=await this.authenticate(d.name,d.password,ip);
+    if(!user)return sessionResponse(401,"Identifiants incorrects ou trop de tentatives.");
+    // Replacing a cookie revokes only that device's previous session.
+    this.revokeSession(id);
+    this.sql.exec("DELETE FROM sessions WHERE expires<=?",Date.now());
+    const previous=this.sql.exec("SELECT id FROM sessions WHERE name=? ORDER BY expires DESC",user.name).toArray();
+    for(const row of previous.slice(9))this.revokeSession(row.id);
+    const newToken=random(32),newId=await tokenDigest(newToken);
+    this.sql.exec("INSERT INTO sessions(id,name,epoch,expires) VALUES(?,?,?,?)",newId,user.name,user.epoch||0,Date.now()+SESSION_SECONDS*1000);
+    return sessionResponse(200,"Connecté.",cookie(newToken));
+  }
   notify(name,title,body) {
     const token=this.get("user",name)?.expoPushToken;
     if(!token || !/^(Expo|Exponent)PushToken\[[A-Za-z0-9_-]+\]$/.test(token)) return;
@@ -132,12 +212,20 @@ export class GameHub extends DurableObject {
   }
   invalidate(name) { for(const ws of this.sockets()) if(ws.deserializeAttachment()?.name===name) { try{ws.close(1008,"Reconnectez-vous");}catch{} } }
   async fetch(req) {
-    if(req.headers.get("Upgrade")?.toLowerCase()!=="websocket") return new Response("WebSocket requis",{status:426});
     const ip=req.headers.get("CF-Connecting-IP")||"local";
+    if(new URL(req.url).pathname.startsWith("/session/"))return this.ctx.blockConcurrencyWhile(()=>this.sessionRequest(req,ip));
+    if(req.headers.get("Upgrade")?.toLowerCase()!=="websocket") return new Response("WebSocket requis",{status:426});
     if(!this.rate("connect:"+ip,60,60000) || this.sockets().length>=200) return new Response("Réessayez plus tard",{status:429});
     const pair=new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    pair[1].serializeAttachment({ip});
+    const token=tokenFrom(req),id=token?await tokenDigest(token):null,session=this.session(id);
+    if(session){
+      pair[1].serializeAttachment({ip,name:session.user.name,epoch:session.row.epoch,sessionId:id});
+      this.sendLogin(pair[1],session.user);
+    }else{
+      pair[1].serializeAttachment({ip});
+      this.send(pair[1],{type:"session_missing"});
+    }
     return new Response(null,{status:101,webSocket:pair[0]});
   }
   async webSocketMessage(ws,raw) {
@@ -154,20 +242,11 @@ export class GameHub extends DurableObject {
     if(type==="login") {
       // An unsuccessful new login must not keep the old identity.
       ws.serializeAttachment({ip});
-      const name=cleanName(d.name), password=safeText(d.password,128);
-      if(!name || !password || !this.rate("login:"+ip,20,300000) || !this.rate("login-name:"+name,10,300000))
-        return this.err(ws,"Identifiants incorrects ou trop de tentatives.","login_error");
-      let user=this.get("user",name);
-      const adminName=this.env.ADMIN_NAME||"Charles";
-      if(!user && name===adminName && typeof this.env.ADMIN_PASSWORD==="string" && this.env.ADMIN_PASSWORD.length>=16 && same(password,this.env.ADMIN_PASSWORD)) {
-        user={name,isAdmin:true,epoch:0,...await passwordHash(password)};this.put("user",name,user);
-      }
-      const hashed=await passwordHash(password,user?.salt||"00000000000000000000000000000000");
-      if(!user || !same(user.hash,hashed.hash)) return this.err(ws,"Identifiants incorrects.","login_error");
+      const user=await this.authenticate(d.name,d.password,ip);
+      if(!user)return this.err(ws,"Identifiants incorrects ou trop de tentatives.","login_error");
       if(typeof d.expoPushToken==="string" && /^(Expo|Exponent)PushToken\[[A-Za-z0-9_-]+\]$/.test(d.expoPushToken)) {user.expoPushToken=d.expoPushToken;this.put("user",name,user);}
       ws.serializeAttachment({ip,name:user.name,epoch:user.epoch||0});
-      this.send(ws,{type:"login_success",name:user.name,isAdmin:user.isAdmin});
-      this.userData(name); this.lobby(); if(user.isAdmin)this.admin(); return;
+      this.sendLogin(ws,user);return;
     }
     if(type==="request_account") {
       const name=cleanName(d.name),phone=safeText(d.phone,24);
@@ -189,7 +268,7 @@ export class GameHub extends DurableObject {
       else if(type==="admin_reset_password") {
         const u=this.get("user",d.name);if(!u||u.isAdmin)return this.err(ws,"Compte introuvable.");
         const password=random(12);this.put("user",u.name,{...u,epoch:(u.epoch||0)+1,...await passwordHash(password)});
-        this.invalidate(u.name);this.send(ws,{type:"admin_password_show",name:u.name,password});this.admin();this.lobby();
+        this.sql.exec("DELETE FROM sessions WHERE name=?",u.name);this.invalidate(u.name);this.send(ws,{type:"admin_password_show",name:u.name,password});this.admin();this.lobby();
       } else if(type==="admin_change_own_password") {
         const current=safeText(d.currentPassword,128), next=safeText(d.newPassword,128);
         if(!current||!next||next.length<10||same(current,next))return this.err(ws,"Choisissez un nouveau mot de passe de 10 caractères au moins.");
@@ -198,12 +277,16 @@ export class GameHub extends DurableObject {
         if(!same(verified.hash,user.hash))return this.err(ws,"Mot de passe actuel incorrect.");
         const updated={...user,epoch:(user.epoch||0)+1,...await passwordHash(next)};
         this.put("user",name,updated);
-        ws.serializeAttachment({ip,name,epoch:updated.epoch});
+        if(a.sessionId){
+          this.sql.exec("DELETE FROM sessions WHERE name=? AND id<>?",name,a.sessionId);
+          this.sql.exec("UPDATE sessions SET epoch=? WHERE id=?",updated.epoch,a.sessionId);
+        }else this.sql.exec("DELETE FROM sessions WHERE name=?",name);
+        ws.serializeAttachment({ip,name,epoch:updated.epoch,...(a.sessionId?{sessionId:a.sessionId}:{})});
         for(const other of this.sockets())if(other!==ws&&other.deserializeAttachment()?.name===name){try{other.close(1008,"Reconnectez-vous");}catch{}}
         this.send(ws,{type:"admin_own_password_changed"});this.lobby();
       } else if(type==="admin_delete_user") {
         const u=this.get("user",d.name);if(!u || u.isAdmin)return this.err(ws,"Compte protégé ou introuvable.");
-        this.remove("user",u.name);this.invalidate(u.name);
+        this.remove("user",u.name);this.sql.exec("DELETE FROM sessions WHERE name=?",u.name);this.invalidate(u.name);
         for(const row of this.sql.exec("SELECT id FROM records WHERE kind='question_history'").toArray()){
           try{if(JSON.parse(row.id).includes(u.name))this.remove("question_history",row.id);}catch{}
         }

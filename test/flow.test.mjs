@@ -30,8 +30,8 @@ async function start(dir, contents=bundle.outputFiles[0].text) {
 }
 const request=path=>mf.dispatchFetch(url+path);
 async function stop(child){if(child)await child.dispose();}
-async function client() {
-  const response=await mf.dispatchFetch(url+'/ws',{headers:{Upgrade:'websocket'}});
+async function client(cookie) {
+  const response=await mf.dispatchFetch(url+'/ws',{headers:{Upgrade:'websocket',...(cookie?{Cookie:cookie}:{})}});
   assert.equal(response.status,101);
   const ws=response.webSocket, queue=[], waiters=[];
   ws.addEventListener('message',e=>{const m=JSON.parse(e.data);const i=waiters.findIndex(w=>w.match(m));if(i>=0){const w=waiters.splice(i,1)[0];clearTimeout(w.timer);w.resolve(m);}else queue.push(m);});
@@ -135,4 +135,35 @@ test('legacy bank migration preserves custom questions, accounts and active game
    const final=await client();clients.push(final);await login(final,'Charles',password);
    assert.equal((await final.next('admin_update')).questions.length,301);
  } finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('persistent browser cookie restores account after restart, and logout revokes every tab of that session', {timeout:90000},async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-session-'));let proc;let clients=[];
+ const post=(path,body,cookie,origin=url)=>mf.dispatchFetch(url+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body||{})});
+ const extract=res=>{const h=res.headers.get('set-cookie');assert.match(h,/__Host-decouvre_session=[0-9a-f]{64}/);assert.match(h,/HttpOnly/);assert.match(h,/Secure/);assert.match(h,/SameSite=Strict/);assert.match(h,/Max-Age=7776000/);return h.split(';')[0]};
+ try {
+   proc=await start(dir);
+   const wrongOrigin=await post('/session/login',{name:'Charles',password},null,'https://example.invalid');assert.equal(wrongOrigin.status,403);
+   const invalid=await post('/session/login',{name:'Charles',password:'NotThePassword'});assert.equal(invalid.status,401);
+   const session=await post('/session/login',{name:'Charles',password});assert.equal(session.status,200);
+   const firstCookie=extract(session);
+   const c=await client(firstCookie);clients.push(c);assert.equal((await c.next('login_success')).isAdmin,true);
+   c.close();clients=[];
+   await stop(proc);proc=await start(dir);
+   const refresh=await post('/session/refresh',null,firstCookie);assert.equal(refresh.status,200);assert.equal(extract(refresh),firstCookie);
+   const restored=await client(firstCookie);clients.push(restored);assert.equal((await restored.next('login_success')).name,'Charles');
+   const tab=await client(firstCookie);clients.push(tab);assert.equal((await tab.next('login_success')).isAdmin,true);
+   const second=await post('/session/login',{name:'Charles',password});assert.equal(second.status,200);
+   const otherCookie=extract(second);assert.notEqual(otherCookie,firstCookie);
+   const other=await client(otherCookie);clients.push(other);await other.next('login_success');
+   const rejected=await post('/session/logout',null,firstCookie,'https://example.invalid');assert.equal(rejected.status,403);
+   const logout=await post('/session/logout',null,firstCookie);assert.equal(logout.status,200);assert.match(logout.headers.get('set-cookie'),/Max-Age=0/);
+   const stale=await client(firstCookie);clients.push(stale);await stale.next('session_missing');stale.send('admin_delete_user',{name:'Unknown'});await stale.next('error');
+   const otherRestored=await client(otherCookie);clients.push(otherRestored);assert.equal((await otherRestored.next('login_success')).isAdmin,true);
+   const otherDevice=await post('/session/login',{name:'Charles',password});const deviceCookie=extract(otherDevice);
+   otherRestored.send('admin_change_own_password',{currentPassword:password,newPassword:'FictitiousSessionNew!123'});
+   await otherRestored.next('admin_own_password_changed');
+   const staleDevice=await client(deviceCookie);clients.push(staleDevice);await staleDevice.next('session_missing');
+   const sameDevice=await client(otherCookie);clients.push(sameDevice);await sameDevice.next('login_success');
+ } finally{for(const c of clients){try{c.close();}catch{}}await stop(proc);await rm(dir,{recursive:true,force:true});}
 });

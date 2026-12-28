@@ -26,3 +26,8 @@ Aucun historique de Clever Cloud ne doit être considéré comme récupéré san
 La banque active comprend 300 questions originales réparties en 15 thèmes. Lors de la mise à jour, les 129 questions standard historiques encore inchangées sont archivées côté serveur, pas détruites. Les questions ajoutées ou modifiées par un administrateur, les comptes et les parties en cours sont conservés. La migration est transactionnelle et ne s’exécute qu’une fois. Les identifiants des nouvelles questions sont indépendants des numéros choisis pendant la partie.
 
 La sélection est locale au serveur : elle évite les répétitions dans une partie et, tant que des questions restent inédites, entre les parties des mêmes partenaires ; elle varie les thèmes abordés. Elle ne fait appel à aucun modèle d’IA externe, ne transmet aucune réponse et n’ajoute aucun coût. Le nombre actif est visible dans le lobby et l’administration.
+
+
+## Connexion persistante
+
+La connexion Web utilise une session opaque de 256 bits, stockée côté serveur sous forme de condensat et côté navigateur dans un cookie __Host- Secure, HttpOnly et SameSite=Strict. Pas de mot de passe dans le stockage local du navigateur. La session expire après 90 jours sans renouvellement ; chaque ouverture en ligne la renouvelle. WebSocket rétablit le compte et les informations de partie à partir de cette session. La déconnexion révoque la session du navigateur et de ses onglets, pas celles des autres appareils. Le changement ou la réinitialisation du mot de passe et la suppression du compte révoquent les anciennes sessions concernées. Les clients WebSocket historiques conservent leur procédure de connexion par identifiants.
