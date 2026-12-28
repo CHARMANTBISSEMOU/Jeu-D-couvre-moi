@@ -231,6 +231,32 @@ export class GameHub extends DurableObject {
       games:this.all("game").map(({id,playerX,playerY,turn,phase})=>({id,playerX,playerY,turn,phase})),questions:this.all("question")};
     for(const ws of this.sockets()) if(this.user(ws)?.isAdmin) this.send(ws,data);
   }
+  presenceFor(name,gameId){
+    const now=Date.now(), result={online:false,typing:false};
+    for(const ws of this.sockets()){
+      const a=ws.deserializeAttachment();
+      if(a?.name!==name||!this.user(ws)||!(a.presenceUntil>now))continue;
+      result.online=true;
+      if(a.typingGameId===gameId&&a.typingUntil>now)result.typing=true;
+    }
+    return result;
+  }
+  updatePresence(ws,user,d){
+    if(typeof d.visible!=="boolean")return;
+    const a=ws.deserializeAttachment()||{}, now=Date.now();
+    const game=typeof d.gameId==="string"?this.get("game",d.gameId):null;
+    const side=game?.playerX===user.name?"X":game?.playerY===user.name?"Y":null;
+    const permitted=side&&((game.phase==="answer"&&game.turn!==side)||(game.phase==="validate"&&game.turn===side));
+    const typing=Boolean(d.visible&&d.typing===true&&permitted);
+    ws.serializeAttachment({...a,presenceUntil:d.visible?now+12000:0,typingGameId:typing?game.id:null,typingUntil:typing?now+6000:0});
+    if((a.presenceUntil>now)!==d.visible||(a.typingUntil>now)!==typing||a.typingGameId!==(typing?game.id:null))this.publishPresence(user.name);
+  }
+  publishPresence(name){
+    for(const g of this.all("game").filter(g=>g.playerX===name||g.playerY===name)){
+      const other=g.playerX===name?g.playerY:g.playerX;
+      this.to(other,{type:"presence_update",gameId:g.id,...this.presenceFor(name,g.id)});
+    }
+  }
   sageProvider(){return this.env.AI?"Cloudflare":(this.env.GROQ_MODEL&&(this.env.GROQ_API_KEY||this.env.GROQ_KEY_1||this.env.GROQ_KEY_2||this.env.GROQ_KEY_3))?"Groq":null;}
   sageConfigured(){return Boolean(this.sageProvider());}
   sageConsentCurrent(g){return g.sageConsentProvider===this.sageProvider()&&g.sageConsentVersion===SAGE_CONSENT_VERSION;}
@@ -331,13 +357,15 @@ export class GameHub extends DurableObject {
       if(this.all("request").length>=100) return this.err(ws,"Trop de demandes en attente.");
       const req={id:random(),name,phone,timestamp:Date.now()};this.put("request",req.id,req);this.admin();this.send(ws,{type:"request_success"});return;
     }
-    const user=this.user(ws); if(!user){if(type==="sync_game")return this.send(ws,{type:"session_missing"});return this.err(ws,"Connectez-vous d’abord.");}
+    const user=this.user(ws); if(!user){if(type==="sync_game"||type==="presence_view")return this.send(ws,{type:"session_missing"});return this.err(ws,"Connectez-vous d’abord.");}
     const name=user.name;
+    if(type==="presence_view"){this.updatePresence(ws,user,d);return;}
     if(type==="sync_game"){
+      this.updatePresence(ws,user,d);
       const g=typeof d.gameId==="string"?this.get("game",d.gameId):null;
       // Read-only reconciliation, only on the requesting authenticated socket.
       const accessible=g&&[g.playerX,g.playerY].includes(name);
-      this.send(ws,{type:"game_sync",gameId:d.gameId,requestId:d.requestId,state:accessible?this.gameView(g):null});return;
+      this.send(ws,{type:"game_sync",gameId:d.gameId,requestId:d.requestId,state:accessible?this.gameView(g):null,partnerPresence:accessible?this.presenceFor(g.playerX===name?g.playerY:g.playerX,g.id):null});return;
     }
     if(type.startsWith("admin_")) {
       if(!user.isAdmin)return this.err(ws,"Action réservée à l’administrateur.");
@@ -482,6 +510,6 @@ export class GameHub extends DurableObject {
     if(type==="leave_game"){this.endGame(g);return;}
     return this.err(ws,"Action impossible à cette étape.","game_error");
   }
-  webSocketClose(ws) { try {ws.serializeAttachment({});}catch{} this.lobby(); }
+  webSocketClose(ws) { const name=ws.deserializeAttachment()?.name;try {ws.serializeAttachment({});}catch{} if(name)this.publishPresence(name);this.lobby(); }
   webSocketError(ws) { try{ws.close(1011,"Erreur");}catch{} }
 }

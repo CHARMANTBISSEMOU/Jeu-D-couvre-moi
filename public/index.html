@@ -107,6 +107,12 @@
     .nav-actions button {flex:1 1 130px;width:auto;margin:0;padding:12px 10px;min-height:44px;}
     @media(max-width:360px){.container{padding:12px;}.nav-actions button{flex-basis:120px;}}
     
+    .partner-presence {display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text-muted);margin:0 0 14px;}
+    .partner-dot {width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#777;}
+    .partner-presence[data-state="online"],.partner-presence[data-state="typing"] {color:#92e6a5;}
+    .partner-presence[data-state="online"] .partner-dot,.partner-presence[data-state="typing"] .partner-dot {background:#4cd964;box-shadow:0 0 9px #4cd96488;}
+    .partner-presence[data-state="typing"] .partner-dot {animation:sagePulse 1.1s ease-in-out infinite;}
+    @media(prefers-reduced-motion:reduce){.partner-presence[data-state="typing"] .partner-dot{animation:none;}}
     .sage-night {position:relative;overflow:hidden;background:radial-gradient(ellipse at 96% 0%,#263a70 0%,transparent 55%),linear-gradient(145deg,#101c3b,#090f26);border:1px solid #42568a;box-shadow:0 8px 28px #02041155;padding:20px;}
     .sage-night::before {content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(circle at 10% 22%,#b5d6ff 0 1px,transparent 1.8px),radial-gradient(circle at 78% 13%,#c7d6ff 0 1px,transparent 1.7px),radial-gradient(circle at 92% 52%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 63% 86%,#b5d6ff 0 1px,transparent 1.8px),radial-gradient(circle at 23% 92%,#9daaff 0 1px,transparent 1.7px);}
     .sage-night>* {position:relative;}
@@ -271,7 +277,8 @@
     
     <!-- GAME VIEW -->
     <div id="game_view" class="view">
-      <h2 style="color: var(--primary);">Partie contre <span id="game_opponent"></span></h2>
+      <h2 style="color: var(--primary);margin-bottom:6px;">Partie contre <span id="game_opponent"></span></h2>
+      <div id="partner_presence" class="partner-presence" data-state="unknown" role="status"><span class="partner-dot" aria-hidden="true"></span><span id="partner_presence_text">Présence en cours de vérification…</span></div>
       <div class="nav-actions"><button class="outline" onclick="goToLobby()">← Lobby (garder la partie)</button></div>
       <p id="game_sync_status" style="font-size:.8rem;margin:0 0 12px;text-align:right;color:var(--text-muted)" role="status">Connexion…</p>
       <section class="card sage-night" id="sage_card" aria-label="Le Vieux Sage">
@@ -310,6 +317,35 @@
     
     let reconnectTimer=null, starting=false, signingIn=false, signingOut=false, resumeGameId=null, awaitingGameSnapshot=false, reconnectDelay=1000;
     let syncPending=null,syncSequence=0,connectionTimer=null;
+    let typingUntil=0,typingTimer=null,lastTypingSent=0;
+    function setPartnerPresence(p){
+      const row=document.getElementById('partner_presence'),label=document.getElementById('partner_presence_text');
+      const state=!p?'unknown':p.typing&&p.online?'typing':p.online?'online':'offline';
+      const text=state==='typing'?'En train d’écrire…':state==='online'?'En ligne • application ouverte':state==='offline'?'Absent ou hors ligne':'Présence en cours de vérification…';
+      row.dataset.state=state;if(label.textContent!==text)label.textContent=text;
+    }
+    function presencePayload(visible=!document.hidden){
+      return {visible,gameId:currentGame?.id||null,typing:Boolean(visible&&currentGame&&typingUntil>Date.now())};
+    }
+    function sendPresence(visible=!document.hidden){
+      if(!currentUser||!ws||ws.readyState!==WebSocket.OPEN)return;
+      try{ws.send(JSON.stringify({type:'presence_view',...presencePayload(visible)}));}catch{}
+    }
+    function stopTyping(announce=true){
+      const wasTyping=typingUntil>0;typingUntil=0;clearTimeout(typingTimer);typingTimer=null;lastTypingSent=0;
+      if(announce&&wasTyping)sendPresence();
+    }
+    function noteTyping(){
+      if(document.hidden||!currentGame)return;
+      const now=Date.now(),wasTyping=typingUntil>now;
+      typingUntil=now+3000;clearTimeout(typingTimer);typingTimer=setTimeout(()=>stopTyping(),3000);
+      if(!wasTyping||now-lastTypingSent>=1200){lastTypingSent=now;sendPresence();}
+    }
+    function presenceVisibility(){
+      if(document.hidden){stopTyping(false);sendPresence(false);return;}
+      sendPresence(true);wakeConnection();
+    }
+
     function setSyncStatus(label){const status=document.getElementById('game_sync_status');if(status.textContent!==label)status.textContent=label;}
     function clearSync(){if(syncPending)clearTimeout(syncPending.timer);syncPending=null;}
     function gameBoardKey(g){
@@ -317,6 +353,8 @@
     }
     function applyGameState(g,open=true){
       const changed=gameBoardKey(currentGame)!==gameBoardKey(g);
+      if(currentGame?.id!==g.id)setPartnerPresence(null);
+      if(changed)stopTyping(false);
       currentGame=g;
       if(open)showView('game_view');
       if(changed)renderGame();else renderSage();
@@ -324,8 +362,9 @@
     }
     function reconcileGame(){
       if(document.hidden||signingIn||signingOut||starting)return;
-      if(!currentUser||!currentGame||awaitingGameSnapshot)return;
+      if(!currentUser||awaitingGameSnapshot)return;
       if(!ws||ws.readyState!==WebSocket.OPEN){setSyncStatus('Reconnexion…');if(!ws||ws.readyState===WebSocket.CLOSED)connectWS();return;}
+      if(!currentGame){sendPresence();return;}
       if(syncPending)return;
       const socket=ws,gameId=currentGame.id,requestId=++syncSequence;
       const timer=setTimeout(()=>{
@@ -334,15 +373,15 @@
         resumeGameId=currentGame?.id||resumeGameId;closeSocket();connectWS();
       },5500);
       syncPending={socket,gameId,requestId,timer};
-      try{socket.send(JSON.stringify({type:'sync_game',gameId,requestId}));}catch{clearSync();closeSocket();connectWS();}
+      try{socket.send(JSON.stringify({type:'sync_game',...presencePayload(true),gameId,requestId}));}catch{clearSync();closeSocket();connectWS();}
     }
     function wakeConnection(){
       if(document.hidden||signingIn||signingOut||starting)return;
       if(!ws||ws.readyState===WebSocket.CLOSED){connectWS();return;}
-      if(ws.readyState===WebSocket.OPEN&&currentUser&&currentGame&&!awaitingGameSnapshot)reconcileGame();
+      if(ws.readyState===WebSocket.OPEN&&currentUser&&!awaitingGameSnapshot)reconcileGame();
     }
     function clearIdentity(){
-      clearSync();currentUser=null;isAdmin=false;currentGame=null;awaitingGameSnapshot=false;
+      stopTyping(false);clearSync();currentUser=null;isAdmin=false;currentGame=null;awaitingGameSnapshot=false;
       document.getElementById('btn_go_admin').style.display='none';
       document.getElementById('challenge_modal').style.display='none';
       closePlayerCode();
@@ -376,7 +415,7 @@
         socket.onclose=()=>{
           if(ws!==socket)return;
           resumeGameId=currentGame?.id||resumeGameId;
-          clearSync();clearTimeout(connectionTimer);connectionTimer=null;setSyncStatus('Reconnexion…');
+          clearSync();stopTyping(false);setPartnerPresence(null);clearTimeout(connectionTimer);connectionTimer=null;setSyncStatus('Reconnexion…');
           if(!signingIn&&!signingOut){
             showNotification("Connexion interrompue. Reconnexion automatique…");
             scheduleReconnect();
@@ -389,7 +428,10 @@
     window.addEventListener('online',wakeConnection);
     window.addEventListener('focus',wakeConnection);
     window.addEventListener('pageshow',wakeConnection);
-    document.addEventListener('visibilitychange',wakeConnection);
+    document.addEventListener('visibilitychange',presenceVisibility);
+    window.addEventListener('pagehide',()=>{stopTyping(false);sendPresence(false);});
+    document.addEventListener('input',event=>{if(['game_answer','game_feedback'].includes(event.target?.id))noteTyping();});
+    document.addEventListener('focusout',event=>{if(['game_answer','game_feedback'].includes(event.target?.id))stopTyping();});
     setInterval(reconcileGame,4000);
 
     function showView(viewId) {
@@ -398,7 +440,7 @@
     }
 
     function goToLobby(){
-      clearSync();currentGame=null;
+      stopTyping(false);clearSync();currentGame=null;sendPresence();
       showView('lobby_view');
     }
 
@@ -485,6 +527,7 @@
             resumeGameId=null;
             if(game){applyGameState(game);}
             else{currentGame=null;showView('lobby_view');}
+            sendPresence();
           }
           break;
         case 'sage_update':
@@ -501,11 +544,14 @@
           if(!syncPending||syncPending.requestId!==data.requestId||syncPending.gameId!==data.gameId)break;
           clearSync();
           if(currentGame?.id!==data.gameId)break;
-          if(data.state)applyGameState(data.state,false);
+          if(data.state){applyGameState(data.state,false);setPartnerPresence(data.partnerPresence);}
           else{currentGame=null;showView('lobby_view');showNotification('Cette partie est terminée.');}
           break;
+        case 'presence_update':
+          if(currentGame?.id===data.gameId)setPartnerPresence(data);
+          break;
         case 'game_cancelled':
-          clearSync();currentGame = null;
+          stopTyping(false);clearSync();currentGame = null;sendPresence();
           showView('lobby_view');
           break;
       }
@@ -800,14 +846,14 @@
     function playAnswer() {
       const ans = document.getElementById('game_answer').value.trim();
       if (!ans) return;
-      send('play_turn_answer', { gameId: currentGame.id, answer: ans });
+      stopTyping();send('play_turn_answer', { gameId: currentGame.id, answer: ans });
     }
     
     function playValidate(action) {
       const score=Number(document.getElementById('game_score')?.value);
       if(action==='valid'&&(!Number.isInteger(score)||score<1||score>5))return showNotification("Choisissez une note de 1 à 5.");
       const feedbackText=document.getElementById('game_feedback')?.value.trim()||'';
-      send('play_turn_validate', { gameId: currentGame.id, action, score, feedbackText });
+      stopTyping();send('play_turn_validate', { gameId: currentGame.id, action, score, feedbackText });
     }
     function playJoker(jokerType){
       const label=jokerType==='miroir'?'Retourner la question à votre partenaire ?':'Passer cette question ?';
