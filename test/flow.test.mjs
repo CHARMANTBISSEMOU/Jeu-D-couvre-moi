@@ -272,7 +272,7 @@ test('mirror, dodge, private rating and player feedback persist and enforce part
 
 test('Vieux Sage: both updated consents, exact score and roles used privately, personalized commentary delivered', {timeout:90000},async()=>{
  const source=workerSource.replace('sageProvider(){return this.env.AI?', 'sageProvider(){return true?')
-    .replace('await this.env.AI.run(', 'await (async (model,input)=>{const data=JSON.parse(input.messages[1].content);if(!data.question||data.personneQuiInterrogeEtEvalue!=="TestSage"||data.personneQuiRepond!=="Charles"||data.noteSur5!==1||data.commentaireEvaluateur!=="Je pensais que la confiance était plus importante."||data.reponse!=="Réponse fictive différente")throw Error("unexpected payload");return {response:"Le besoin de confiance mérite une discussion plus précise."};})(');
+    .replace('await this.env.AI.run(', 'await (async (model,input)=>{const data=JSON.parse(input.messages[1].content);if(!data.question||data.personneQuiInterrogeEtEvalue!=="TestSage"||data.personneQuiRepond!=="Charles"||data.noteSur5!==1||data.commentaireEvaluateur!=="Je pensais que la confiance était plus importante."||data.reponse!=="Réponse fictive différente")throw Error("unexpected payload");return {response:"Le besoin de confiance mérite une discussion plus précise. Que pensez-vous de cela ?"};})(');
  const built=await build({stdin:{contents:source,resolveDir:join(root,'src'),sourcefile:'worker-stub-ai.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
  const dir=await mkdtemp(join(tmpdir(),'decouvre-sage-'));let proc,clients=[];
  async function open(){const c=await client();clients.push(c);return c;}
@@ -295,7 +295,7 @@ test('Vieux Sage: both updated consents, exact score and roles used privately, p
    b.send('play_turn_validate',{gameId:g.id,action:'valid',score:1,feedbackText:'Je pensais que la confiance était plus importante.'});
    const view=(await a.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='X')).state;
    assert.equal(view.score,undefined);assert.equal(view.evaluations,undefined);assert.equal(view.noteSur5,undefined);
-   const sage=await a.next('sage_update');assert.match(sage.comment,/TestSage,.*Charles/);assert.match(sage.comment,/fortement déçu/);assert.match(sage.comment,/Réponse fictive différente/);assert.equal(sage.pending,false);
+   const sage=await a.next('sage_update');assert.match(sage.comment,/TestSage,.*Charles/);assert.match(sage.comment,/fortement déçu/);assert.match(sage.comment,/Réponse fictive différente/);assert.doesNotMatch(sage.comment,/\?/);assert.match(sage.comment,/Le besoin de confiance/);assert.equal(sage.pending,false);
    assert.equal((await b.next('sage_update')).comment,sage.comment);
    b.send('sage_consent',{gameId:g.id,enabled:false});assert.equal((await a.next('sage_preferences',m=>!m.consent.Y)).consent.Y,false);
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
@@ -354,9 +354,11 @@ test('night-sky Sage appears above the next question, with live orb and renewed 
  const fields=new Map();const document={getElementById:id=>{if(!fields.has(id))fields.set(id,{dataset:{},open:false});return fields.get(id);}};
  const context=vm.createContext({document,currentUser:'Charles',currentGame:{playerX:'Charles',playerY:'TestSage',sageConfigured:true,sageProvider:'Cloudflare',sageConsent:{X:false,Y:false}}});
  vm.runInContext(html.slice(html.indexOf('    function renderSage()'),html.indexOf('    function toggleSage()')),context);
- vm.runInContext('renderSage()',context);assert.equal(fields.get('sage_privacy').open,true);assert.equal(fields.get('sage_orb').dataset.state,'idle');
+ vm.runInContext('renderSage()',context);assert.equal(fields.get('sage_privacy').open,false);assert.equal(fields.get('sage_privacy').hidden,false);assert.equal(fields.get('sage_orb').dataset.state,'idle');
+ vm.runInContext('currentGame.sageConsent={X:true,Y:false};renderSage()',context);assert.equal(fields.get('sage_privacy').hidden,true);assert.equal(fields.get('sage_status').textContent,'');assert.match(fields.get('sage_consent_button').className,/is-revoke/);
  vm.runInContext('currentGame.sageConsent={X:true,Y:true};currentGame.sagePending=true;renderSage()',context);
  assert.equal(fields.get('sage_orb').dataset.state,'pending');
  vm.runInContext('currentGame.sagePending=false;currentGame.lastAIComment="Charles, je vous écoute.";renderSage()',context);
- assert.equal(fields.get('sage_orb').dataset.state,'ready');assert.match(fields.get('sage_comment').textContent,/Charles/);
+ assert.equal(fields.get('sage_orb').dataset.state,'ready');assert.match(fields.get('sage_comment').textContent,/Charles/);assert.equal(fields.get('sage_privacy').hidden,true);
+ vm.runInContext('currentGame.sageConsent={X:false,Y:true};renderSage()',context);assert.equal(fields.get('sage_privacy').hidden,false);assert.equal(fields.get('sage_privacy').open,false);
 });

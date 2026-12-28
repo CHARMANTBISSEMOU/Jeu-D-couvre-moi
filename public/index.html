@@ -123,7 +123,10 @@
     #sage_comment {font-size:1.02rem;color:#f2f5ff;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:0 0 10px;}
     .sage-night .sage-status,.sage-night details p {color:#bfcce7;font-size:.85rem;}
     .sage-night details {border-top:1px solid #7189be44;padding-top:10px;color:#d3dfff;font-size:.85rem;}
-    .sage-night details button {margin-top:8px;border-color:#9bb8fa;color:#dbe8ff;}
+    .sage-night .sage-consent {margin:10px 0 0;border-color:#9bb8fa;color:#dbe8ff;}
+    .sage-night .sage-consent.is-revoke {width:auto;display:block;margin:3px 0 0 auto;padding:6px 9px;min-height:32px;border:none;font-size:.78rem;font-weight:400;color:#bfcce7;text-decoration:underline;background:transparent;}
+    .sage-night [hidden] {display:none !important;}
+    .sage-night .sage-status:empty {display:none;}
     #notification {
       position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
       background: #333; padding: 15px 25px; border-radius: 30px;
@@ -280,8 +283,8 @@
         <p id="sage_status" class="sage-status"></p>
         <details id="sage_privacy"><summary>Analyse IA et confidentialité</summary>
           <p>Avec l’accord des deux joueurs, le fournisseur affiché reçoit leurs noms de jeu, la question, la réponse, la note exacte sur 5 et le commentaire facultatif, afin de mieux interpréter l’échange. Le commentaire IA est visible par vous deux : il peut refléter la satisfaction ou la déception, mais ne doit pas dévoiler la note exacte. Vous pouvez continuer sans IA.</p>
-          <button class="outline" id="sage_consent_button" onclick="toggleSage()">Autoriser l’analyse personnalisée</button>
         </details>
+        <button class="outline sage-consent" id="sage_consent_button" onclick="toggleSage()">Autoriser l’analyse personnalisée</button>
       </section>
       <div class="card" id="player_comment_card" style="display:none">
         <h3>Commentaire du partenaire</h3><p id="player_comment_text"></p>
@@ -769,16 +772,18 @@
     function renderSage(){
       if(!currentGame)return;
       const g=currentGame,side=currentUser===g.playerX?'X':'Y',consent=g.sageConsent||{};
-      document.getElementById('sage_status').textContent=!g.sageConfigured?'IA non configurée : le jeu continue normalement.':consent.X&&consent.Y?'Analyse IA ('+g.sageProvider+') autorisée par les deux joueurs.':consent[side]?'Analyse IA ('+g.sageProvider+') : en attente de l’accord de votre partenaire.':'Analyse IA facultative via '+g.sageProvider+'.';
+      const ownConsent=Boolean(consent[side]);
+      document.getElementById('sage_status').textContent=!g.sageConfigured?'IA indisponible.':ownConsent?'':'IA facultative via '+g.sageProvider+'.';
       const agreed=consent.X&&consent.Y;
       const pending=Boolean(g.sagePending&&agreed);
       document.getElementById('sage_comment').textContent=pending?'J’écoute vos échanges et prépare mon analyse…':g.lastAIComment||'Après une réponse évaluée, je vous aiderai à mieux comprendre votre échange.';
       const state=pending?'pending':g.lastAIComment&&agreed?'ready':'idle';
       document.getElementById('sage_orb').dataset.state=state;
-      document.getElementById('sage_indicator').textContent=state==='pending'?'Analyse en cours':state==='ready'?'Commentaire disponible':agreed?'À votre écoute':'En attente de l’accord';
+      document.getElementById('sage_indicator').textContent=state==='pending'?'Analyse en cours':state==='ready'?'Commentaire disponible':agreed?'À votre écoute':ownConsent?'En attente du partenaire':'En attente de l’accord';
       const privacy=document.getElementById('sage_privacy');
-      if(!consent[side]&&g.sageConfigured)privacy.open=true;
-      const btn=document.getElementById('sage_consent_button');btn.disabled=!g.sageConfigured&&!consent[side];btn.textContent=consent[side]?'Retirer mon accord':'Autoriser l’analyse personnalisée';
+      privacy.hidden=ownConsent||!g.sageConfigured;
+      if(privacy.hidden)privacy.open=false;
+      const btn=document.getElementById('sage_consent_button');btn.disabled=!g.sageConfigured&&!ownConsent;btn.className='outline sage-consent'+(ownConsent?' is-revoke':'');btn.textContent=ownConsent?'Retirer mon accord':'Autoriser l’analyse personnalisée';
     }
     function toggleSage(){
       const side=currentUser===currentGame.playerX?'X':'Y';
