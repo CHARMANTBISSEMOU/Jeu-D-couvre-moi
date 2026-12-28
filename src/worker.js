@@ -1,0 +1,207 @@
+import { DurableObject } from "cloudflare:workers";
+import seedQuestions from "./questions.json";
+
+const encoder = new TextEncoder();
+const toHex = x => Array.from(new Uint8Array(x), b => b.toString(16).padStart(2, "0")).join("");
+const fromHex = s => Uint8Array.from(s.match(/../g) || [], x => parseInt(x, 16));
+const random = (size = 16) => toHex(crypto.getRandomValues(new Uint8Array(size)));
+const cleanName = name => typeof name === "string" && /^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u.test(name.trim()) ? name.trim() : null;
+const safeText = (x, max) => typeof x === "string" && x.trim().length > 0 && x.trim().length <= max ? x.trim() : null;
+const same = (a,b) => { if (a.length !== b.length) return false; let d=0; for (let i=0;i<a.length;i++) d |= a.charCodeAt(i)^b.charCodeAt(i); return d===0; };
+async function passwordHash(password, salt=random()) {
+  const k=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromHex(salt),iterations:100000,hash:"SHA-256"},k,256);
+  return { salt, hash: toHex(bits) };
+}
+
+export default {
+  async fetch(request,env) {
+    const url=new URL(request.url);
+    if (request.headers.get("Upgrade")?.toLowerCase()==="websocket") {
+      const origin=request.headers.get("Origin");
+      if (origin && origin!==url.origin) return new Response("Origine refusée", {status:403});
+      if (!["/","/ws"].includes(url.pathname)) return new Response("Introuvable",{status:404});
+      return env.GAME.getByName("decouvre-moi-v1").fetch(request);
+    }
+    if (url.pathname === "/health") return new Response("OK",{headers:{"Cache-Control":"no-store"}});
+    if (url.pathname !== "/" && url.pathname !== "/index.html") return new Response("Introuvable",{status:404});
+    const res=await env.ASSETS.fetch(request);
+    const headers=new Headers(res.headers);
+    headers.set("Cache-Control","no-store");
+    headers.set("X-Content-Type-Options","nosniff");
+    headers.set("Referrer-Policy","no-referrer");
+    headers.set("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss: ws:; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    return new Response(res.body,{status:res.status,headers});
+  }
+};
+
+export class GameHub extends DurableObject {
+  constructor(ctx,env) {
+    super(ctx,env);
+    this.ctx=ctx; this.env=env; this.sql=ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS records (kind TEXT NOT NULL, id TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(kind,id))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)");
+    if(!this.get("meta","seeded")) {
+      for(const q of seedQuestions) this.put("question",String(q.id),q);
+      this.put("meta","seeded",true);
+    }
+  }
+  get(kind,id) { const r=this.sql.exec("SELECT value FROM records WHERE kind=? AND id=?",kind,String(id)).toArray()[0]; return r?JSON.parse(r.value):null; }
+  all(kind) { return this.sql.exec("SELECT value FROM records WHERE kind=?",kind).toArray().map(r=>JSON.parse(r.value)); }
+  put(kind,id,value) { this.sql.exec("INSERT OR REPLACE INTO records(kind,id,value) VALUES(?,?,?)",kind,String(id),JSON.stringify(value)); }
+  remove(kind,id) { this.sql.exec("DELETE FROM records WHERE kind=? AND id=?",kind,String(id)); }
+  send(ws,data) { try { ws.send(JSON.stringify(data)); } catch {} }
+  err(ws,message,type="error") { this.send(ws,{type,message}); }
+  sockets() { return this.ctx.getWebSockets(); }
+  user(ws) { const a=ws.deserializeAttachment(); if(!a?.name) return null; const u=this.get("user",a.name); return u && a.epoch === (u.epoch||0) ? u:null; }
+  notify(name,title,body) {
+    const token=this.get("user",name)?.expoPushToken;
+    if(!token || !/^(Expo|Exponent)PushToken\[[A-Za-z0-9_-]+\]$/.test(token)) return;
+    this.ctx.waitUntil(fetch("https://exp.host/--/api/v2/push/send",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({to:token,title,body,sound:"default"})}).catch(()=>{}));
+  }
+  to(name,data) { for (const ws of this.sockets()) if(this.user(ws)?.name===name) this.send(ws,data); }
+  rate(key,max,interval) {
+    const t=Date.now(); this.sql.exec("DELETE FROM rate WHERE until < ?",t);
+    const r=this.sql.exec("SELECT n,until FROM rate WHERE key=?",key).toArray()[0];
+    if(r && r.n>=max) return false;
+    this.sql.exec("INSERT OR REPLACE INTO rate(key,n,until) VALUES(?,?,?)",key,(r?.n||0)+1,r?.until||t+interval); return true;
+  }
+  players() {
+    const online=new Set(this.sockets().map(ws=>this.user(ws)?.name).filter(Boolean)), games=this.all("game");
+    return this.all("user").map(u=>({name:u.name,isOnline:online.has(u.name),status:games.some(g=>g.playerX===u.name||g.playerY===u.name)?"in_game":"available"}));
+  }
+  lobby() { const players=this.players(); for(const ws of this.sockets()) if(this.user(ws)) this.send(ws,{type:"lobby_update",players}); }
+  admin() {
+    const data={type:"admin_update",pendingRequests:this.all("request"),users:this.all("user").map(({name,isAdmin})=>({name,isAdmin})),
+      games:this.all("game").map(({id,playerX,playerY,turn,phase})=>({id,playerX,playerY,turn,phase})),questions:this.all("question")};
+    for(const ws of this.sockets()) if(this.user(ws)?.isAdmin) this.send(ws,data);
+  }
+  userData(name) {
+    this.to(name,{type:"user_data",challenges:this.all("challenge").filter(c=>c.target===name||c.challenger===name),games:this.all("game").filter(g=>g.playerX===name||g.playerY===name)});
+  }
+  state(game) {
+    this.put("game",game.id,game);
+    for(const name of [game.playerX,game.playerY]) this.to(name,{type:"game_state",state:game});
+    this.lobby(); this.admin();
+  }
+  endGame(g) {
+    this.remove("game",g.id);
+    for (const name of [g.playerX,g.playerY]) { this.to(name,{type:"game_cancelled",gameId:g.id}); this.userData(name); }
+    this.lobby(); this.admin();
+  }
+  invalidate(name) { for(const ws of this.sockets()) if(ws.deserializeAttachment()?.name===name) { try{ws.close(1008,"Reconnectez-vous");}catch{} } }
+  async fetch(req) {
+    if(req.headers.get("Upgrade")?.toLowerCase()!=="websocket") return new Response("WebSocket requis",{status:426});
+    const ip=req.headers.get("CF-Connecting-IP")||"local";
+    if(!this.rate("connect:"+ip,60,60000) || this.sockets().length>=200) return new Response("Réessayez plus tard",{status:429});
+    const pair=new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1]);
+    pair[1].serializeAttachment({ip});
+    return new Response(null,{status:101,webSocket:pair[0]});
+  }
+  async webSocketMessage(ws,raw) {
+    if(typeof raw!=="string"||raw.length>16000) return this.err(ws,"Message invalide.");
+    let d; try { d=JSON.parse(raw); }catch {return this.err(ws,"Message invalide.");}
+    if(!d || typeof d!=="object"||typeof d.type!=="string") return;
+    // Serialize all state mutations, including password hash awaits.
+    await this.ctx.blockConcurrencyWhile(async()=>{ try{await this.handle(ws,d);}catch(e){console.error("game message failed",d.type,e.name);this.err(ws,"Action non enregistrée. Réessayez.");} });
+  }
+  async handle(ws,d) {
+    const a=ws.deserializeAttachment()||{}, ip=a.ip||"local";
+    if(!this.rate("message:"+ip,400,60000)) return this.err(ws,"Trop de demandes. Réessayez.");
+    const type=d.type;
+    if(type==="login") {
+      // An unsuccessful new login must not keep the old identity.
+      ws.serializeAttachment({ip});
+      const name=cleanName(d.name), password=safeText(d.password,128);
+      if(!name || !password || !this.rate("login:"+ip,20,300000) || !this.rate("login-name:"+name,10,300000))
+        return this.err(ws,"Identifiants incorrects ou trop de tentatives.","login_error");
+      let user=this.get("user",name);
+      const adminName=this.env.ADMIN_NAME||"Charles";
+      if(!user && name===adminName && typeof this.env.ADMIN_PASSWORD==="string" && this.env.ADMIN_PASSWORD.length>=16 && same(password,this.env.ADMIN_PASSWORD)) {
+        user={name,isAdmin:true,epoch:0,...await passwordHash(password)};this.put("user",name,user);
+      }
+      const hashed=await passwordHash(password,user?.salt||"00000000000000000000000000000000");
+      if(!user || !same(user.hash,hashed.hash)) return this.err(ws,"Identifiants incorrects.","login_error");
+      if(typeof d.expoPushToken==="string" && /^(Expo|Exponent)PushToken\[[A-Za-z0-9_-]+\]$/.test(d.expoPushToken)) {user.expoPushToken=d.expoPushToken;this.put("user",name,user);}
+      ws.serializeAttachment({ip,name:user.name,epoch:user.epoch||0});
+      this.send(ws,{type:"login_success",name:user.name,isAdmin:user.isAdmin});
+      this.userData(name); this.lobby(); if(user.isAdmin)this.admin(); return;
+    }
+    if(type==="request_account") {
+      const name=cleanName(d.name),phone=safeText(d.phone,24);
+      if(!name||!phone||!/^\+?[0-9 ()-]{7,24}$/.test(phone)) return this.err(ws,"Nom ou numéro incorrect.");
+      if(!this.rate("registration:"+ip,5,3600000)) return this.err(ws,"Trop de demandes.");
+      if(name.toLowerCase()===(this.env.ADMIN_NAME||"Charles").toLowerCase() || this.all("user").some(u=>u.name.toLowerCase()===name.toLowerCase()) || this.all("request").some(r=>r.name.toLowerCase()===name.toLowerCase())) return this.err(ws,"Nom déjà utilisé ou en attente.");
+      if(this.all("request").length>=100) return this.err(ws,"Trop de demandes en attente.");
+      const req={id:random(),name,phone,timestamp:Date.now()};this.put("request",req.id,req);this.admin();this.send(ws,{type:"request_success"});return;
+    }
+    const user=this.user(ws); if(!user) return this.err(ws,"Connectez-vous d’abord.");
+    const name=user.name;
+    if(type.startsWith("admin_")) {
+      if(!user.isAdmin)return this.err(ws,"Action réservée à l’administrateur.");
+      if(type==="admin_approve") {
+        const req=this.get("request",d.id);if(!req||this.get("user",req.name))return this.err(ws,"Demande introuvable.");
+        const password=random(12);this.put("user",req.name,{name:req.name,isAdmin:false,epoch:0,...await passwordHash(password)});
+        this.remove("request",req.id);this.send(ws,{type:"admin_password_show",name:req.name,password});this.admin();this.lobby();
+      } else if(type==="admin_reject") { this.remove("request",d.id);this.admin(); }
+      else if(type==="admin_reset_password") {
+        const u=this.get("user",d.name);if(!u||u.isAdmin)return this.err(ws,"Compte introuvable.");
+        const password=random(12);this.put("user",u.name,{...u,epoch:(u.epoch||0)+1,...await passwordHash(password)});
+        this.invalidate(u.name);this.send(ws,{type:"admin_password_show",name:u.name,password});this.admin();this.lobby();
+      } else if(type==="admin_delete_user") {
+        const u=this.get("user",d.name);if(!u || u.isAdmin)return this.err(ws,"Compte protégé ou introuvable.");
+        this.remove("user",u.name);this.invalidate(u.name);
+        for(const c of this.all("challenge").filter(c=>c.target===u.name||c.challenger===u.name)){this.remove("challenge",c.id);this.userData(c.target===u.name?c.challenger:c.target);}
+        for(const g of this.all("game").filter(g=>g.playerX===u.name||g.playerY===u.name))this.endGame(g);
+        this.admin();this.lobby();
+      } else if(type==="admin_save_questions") {
+        if(!Array.isArray(d.questions)||d.questions.length<1||d.questions.length>1000)return this.err(ws,"Liste de questions invalide.");
+        const qs=d.questions.map(q=>({id:q.id,question:safeText(q.question,500)}));
+        if(qs.some(q=>!Number.isSafeInteger(q.id)||q.id<1||!q.question)||new Set(qs.map(q=>q.id)).size!==qs.length)return this.err(ws,"Questions invalides ou identifiants répétés.");
+        this.ctx.storage.transactionSync(()=>{this.sql.exec("DELETE FROM records WHERE kind='question'");for(const q of qs)this.put("question",q.id,q);});this.admin();
+      } else return this.err(ws,"Action inconnue.");
+      return;
+    }
+    const games=this.all("game"), busy=n=>games.some(g=>g.playerX===n||g.playerY===n);
+    if(type==="challenge") {
+      const target=this.get("user",d.targetName);
+      if(!target||target.name===name||busy(name)||busy(target.name))return this.err(ws,"Joueur indisponible.");
+      if(this.all("challenge").some(c=>(c.challenger===name&&c.target===target.name)||(c.target===name&&c.challenger===target.name)))return this.err(ws,"Défi déjà en attente.");
+      const c={id:random(),challenger:name,target:target.name,timestamp:Date.now()};this.put("challenge",c.id,c);
+      this.to(target.name,{type:"challenge_received",challenge:c,challengerName:name});this.userData(name);this.userData(target.name);this.notify(target.name,"Nouveau défi","Un joueur vous a envoyé un défi.");return;
+    }
+    if(type==="accept_challenge"||type==="reject_challenge") {
+      const c=this.get("challenge",d.id);
+      if(!c||c.target!==name)return this.err(ws,"Défi introuvable ou non autorisé.");
+      if(type==="reject_challenge") {this.remove("challenge",c.id);this.to(c.challenger,{type:"challenge_rejected",targetName:name});this.userData(c.challenger);this.userData(name);this.notify(c.challenger,"Défi refusé","Vous pouvez consulter le lobby.");return;}
+      if(!this.get("user",c.challenger)||busy(name)||busy(c.challenger))return this.err(ws,"Joueur indisponible.");
+      const g={id:random(),playerX:c.challenger,playerY:name,turn:"X",phase:"choose",usedNumbersX:[],usedNumbersY:[],usedQuestionIds:[],currentQuestion:null,currentAnswer:null};
+      this.ctx.storage.transactionSync(()=>{this.remove("challenge",c.id);this.put("game",g.id,g);});
+      this.state(g);this.userData(c.challenger);this.userData(name);this.notify(c.challenger,"Défi accepté","À vous de jouer !");return;
+    }
+    const g=this.get("game",d.gameId);
+    if(!g || ![g.playerX,g.playerY].includes(name))return this.err(ws,"Partie introuvable ou non autorisée.","game_error");
+    const myTurn=(g.turn==="X"?g.playerX:g.playerY)===name;
+    if(type==="play_turn_choose" && myTurn && g.phase==="choose") {
+      const num=Number(d.number);if(!Number.isSafeInteger(num)||num<1||num>1000)return this.err(ws,"Choisissez un nombre de 1 à 1000.","game_error");
+      const used=g.turn==="X"?g.usedNumbersX:g.usedNumbersY;
+      const qs=this.all("question").filter(q=>!g.usedQuestionIds.includes(q.id));
+      if(used.includes(num)||!qs.length)return this.err(ws,"Numéro déjà utilisé ou plus de questions.","game_error");
+      used.push(num);const q=qs[crypto.getRandomValues(new Uint32Array(1))[0]%qs.length];g.usedQuestionIds.push(q.id);g.currentQuestion=q;g.phase="answer";this.state(g);this.notify(g.playerX===name?g.playerY:g.playerX,"À votre tour","Une question vous attend.");return;
+    }
+    if(type==="play_turn_answer"&&!myTurn&&g.phase==="answer") {
+      const answer=safeText(d.answer,4000);if(!answer)return this.err(ws,"Réponse invalide.","game_error");
+      g.currentAnswer=answer;g.phase="validate";this.state(g);this.notify(g.playerX===name?g.playerY:g.playerX,"Réponse reçue","Une réponse vous attend.");return;
+    }
+    if(type==="play_turn_validate"&&myTurn&&g.phase==="validate") {
+      if(d.action==="valid"){g.turn=g.turn==="X"?"Y":"X";g.phase="choose";g.currentQuestion=null;g.currentAnswer=null;}
+      else if(["details","reject"].includes(d.action)){g.phase="answer";}else return this.err(ws,"Action invalide.","game_error");
+      this.state(g);this.notify(g.playerX===name?g.playerY:g.playerX,"Partie mise à jour","Ouvrez Découvre-moi pour continuer.");return;
+    }
+    if(type==="leave_game"){this.endGame(g);return;}
+    return this.err(ws,"Action impossible à cette étape.","game_error");
+  }
+  webSocketClose(ws) { try {ws.serializeAttachment({});}catch{} this.lobby(); }
+  webSocketError(ws) { try{ws.close(1011,"Erreur");}catch{} }
+}

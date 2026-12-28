@@ -159,7 +159,7 @@
     <div id="register_view" class="view">
       <div class="card">
         <h2>Créer un compte</h2>
-        <p>Un message WhatsApp sera préparé pour avertir Charles.</p>
+        <p>Votre demande sera visible dans le panneau administrateur. Le numéro sert à vous transmettre vos identifiants.</p>
         <input type="text" id="reg_name" placeholder="Votre prénom">
         <input type="text" id="reg_phone" placeholder="Votre numéro WhatsApp (ex: +33612345678)">
         <button onclick="requestAccount()">Envoyer la demande</button>
@@ -201,6 +201,9 @@
       </div>
       
       <div class="card">
+        <h3>Mes défis et parties</h3><div id="my_data"><p>Aucun défi.</p></div>
+      </div>
+      <div class="card">
         <h3>Joueurs en ligne</h3>
         <div id="lobby_players_list">
           <p>Recherche des joueurs...</p>
@@ -227,16 +230,20 @@
     let isAdmin = false;
     let currentGame = null;
     let totalQuestionsCount = 0; // Will receive this from server if needed, or assume large.
-    const DEFAULT_WHATSAPP = "237697072836";
+    const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     
     function connectWS() {
-      ws = new WebSocket(`${protocol}//${location.host}`);
+      ws = new WebSocket(`${protocol}//${location.host}/ws`);
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
         handleMessage(data);
       };
       ws.onclose = () => {
-        showNotification("Connexion perdue. Tentative de reconnexion...");
+        currentUser = null; isAdmin = false; currentGame = null;
+        document.getElementById('btn_go_admin').style.display = 'none';
+        document.getElementById('challenge_modal').style.display = 'none';
+        showView('login_view');
+        showNotification("Connexion perdue. Reconnectez-vous pour reprendre vos parties.");
         setTimeout(connectWS, 2000);
       };
     }
@@ -257,7 +264,7 @@
     function send(type, payload = {}) {
       if (ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type, ...payload }));
-      }
+      } else showNotification('Connexion en cours. Réessayez dans quelques secondes.');
     }
 
     function handleMessage(data) {
@@ -276,7 +283,7 @@
         case 'login_success':
           currentUser = data.name;
           isAdmin = data.isAdmin;
-          document.getElementById('lobby_username').innerText = currentUser;
+          document.getElementById('lobby_username').innerText = currentUser; document.getElementById('login_password').value='';
           if (isAdmin) {
             document.getElementById('btn_go_admin').style.display = 'block';
             showView('admin_view');
@@ -289,7 +296,7 @@
           break;
         case 'admin_update':
           if(isAdmin) renderAdmin(data);
-          totalQuestionsCount = data.questions.length;
+          totalQuestionsCount = data.questions?.length || 0;
           break;
         case 'lobby_update':
           if(!currentGame) renderLobby(data.players);
@@ -298,10 +305,13 @@
           alert(`Nouveau mot de passe pour ${data.name} : ${data.password}\nVeuillez le noter, il ne sera plus affiché.`);
           break;
         case 'challenge_received':
-          showChallengeModal(data.challengerName);
+          showChallengeModal(data.challenge);
           break;
         case 'challenge_rejected':
           showNotification(`${data.targetName} a refusé le défi.`);
+          break;
+        case 'user_data':
+          renderMyData(data);
           break;
         case 'game_state':
           currentGame = data.state;
@@ -329,9 +339,7 @@
       // Send WS request
       send('request_account', { name, phone });
       
-      // Open WhatsApp
-      const text = `Nouvelle demande de ${name} (WhatsApp: ${phone}) — En attente d'approbation`;
-      window.open(`https://wa.me/${DEFAULT_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
+
     }
     function logout() {
       // Lazy logout by refreshing
@@ -345,7 +353,7 @@
       else {
         pendingList.innerHTML = data.pendingRequests.map(r => `
           <div class="list-item">
-            <div><strong>${r.name}</strong><br><small>${r.phone}</small></div>
+            <div><strong>${escapeHTML(r.name)}</strong><br><small>${escapeHTML(r.phone)}</small></div>
             <div>
               <button class="success" style="padding:5px; width:auto;" onclick="send('admin_approve', {id:'${r.id}'})">✓</button>
               <button class="danger" style="padding:5px; width:auto;" onclick="send('admin_reject', {id:'${r.id}'})">✗</button>
@@ -357,10 +365,10 @@
       const usersList = document.getElementById('admin_users_list');
       usersList.innerHTML = data.users.filter(u => !u.isAdmin).map(u => `
         <div class="list-item">
-          <div>${u.name}</div>
+          <div>${escapeHTML(u.name)}</div>
           <div>
-            <button class="outline" style="padding:5px; width:auto;" onclick="send('admin_reset_password', {name:'${u.name}'})">Reset MDP</button>
-            <button class="danger" style="padding:5px; width:auto;" onclick="send('admin_delete_user', {name:'${u.name}'})">Supprimer</button>
+            <button class="outline" style="padding:5px; width:auto;" onclick="send('admin_reset_password', {name:'${escapeHTML(u.name)}'})">Reset MDP</button>
+            <button class="danger" style="padding:5px; width:auto;" onclick="send('admin_delete_user', {name:'${escapeHTML(u.name)}'})">Supprimer</button>
           </div>
         </div>
       `).join('');
@@ -370,7 +378,7 @@
       else {
         gamesList.innerHTML = data.games.map(g => `
           <div class="list-item">
-            <div>${g.playerX} vs ${g.playerY} (Tour: ${g.turn})</div>
+            <div>${escapeHTML(g.playerX)} vs ${escapeHTML(g.playerY)} (Tour: ${escapeHTML(g.turn)})</div>
           </div>
         `).join('');
       }
@@ -389,14 +397,14 @@
           
           let btn = '';
           if (p.isOnline && p.status !== 'in_game') {
-            btn = `<button class="primary" style="padding:5px 10px; width:auto;" onclick="challenge('${p.name}')">Défier</button>`;
+            btn = `<button class="primary" style="padding:5px 10px; width:auto;" onclick="challenge('${escapeHTML(p.name)}')">Défier</button>`;
           }
           
           return `
             <div class="list-item">
               <div>
                 <span class="status-dot ${dot}"></span>
-                <strong>${p.name}</strong> <small>(${statusText})</small>
+                <strong>${escapeHTML(p.name)}</strong> <small>(${statusText})</small>
               </div>
               <div>${btn}</div>
             </div>
@@ -415,21 +423,34 @@
       // A realtime notification is enough since they are online in the lobby.
     }
 
-    let currentChallenger = null;
-    function showChallengeModal(challengerName) {
-      currentChallenger = challengerName;
-      document.getElementById('challenge_text').innerText = `${challengerName} vous défie !`;
+    let currentChallenge = null;
+    function showChallengeModal(challenge) {
+      if (!challenge || !challenge.id) return;
+      currentChallenge = challenge;
+      document.getElementById('challenge_text').innerText = `${challenge.challenger} vous défie !`;
       document.getElementById('challenge_modal').style.display = 'flex';
     }
     document.getElementById('btn_accept_challenge').onclick = () => {
       document.getElementById('challenge_modal').style.display = 'none';
-      send('accept_challenge', { challengerName: currentChallenger });
+      send('accept_challenge', { id: currentChallenge?.id });
     };
     document.getElementById('btn_reject_challenge').onclick = () => {
       document.getElementById('challenge_modal').style.display = 'none';
-      send('reject_challenge', { challengerName: currentChallenger });
+      send('reject_challenge', { id: currentChallenge?.id });
     };
 
+    function renderMyData(data) {
+      const list = document.getElementById('my_data'); list.replaceChildren();
+      for (const c of data.challenges || []) {
+        const row = document.createElement('div'); row.className='list-item';
+        const label = document.createElement('span'); label.textContent=c.target===currentUser?'Défi de '+c.challenger:'Défi envoyé à '+c.target; row.append(label);
+        if(c.target===currentUser) {
+          for(const [title,type] of [['Accepter','accept_challenge'],['Refuser','reject_challenge']]) {const b=document.createElement('button'); b.className='outline'; b.textContent=title; b.onclick=()=>send(type,{id:c.id}); row.append(b);}
+        } list.append(row);
+      }
+      for (const g of data.games || []) { const b=document.createElement('button'); b.className='outline'; b.textContent='Reprendre la partie contre '+(g.playerX===currentUser?g.playerY:g.playerX); b.onclick=()=>{currentGame=g;showView('game_view');renderGame();}; list.append(b); }
+      if(!list.children.length) list.textContent='Aucun défi ni partie en cours.';
+    }
     // -- GAME --
     function renderGame() {
       const g = currentGame;
@@ -451,8 +472,8 @@
           `;
         } else {
           html = `
-            <h3>Tour de ${opponent}</h3>
-            <p>⏳ En attente du choix de ${opponent}...</p>
+            <h3>Tour de ${escapeHTML(opponent)}</h3>
+            <p>⏳ En attente du choix de ${escapeHTML(opponent)}...</p>
           `;
         }
       } 
@@ -461,7 +482,7 @@
           html = `
             <h3>Question choisie :</h3>
             <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
-              <strong>${g.currentQuestion.question}</strong>
+              <strong>${escapeHTML(g.currentQuestion.question)}</strong>
             </div>
             <p>Répondez à la question :</p>
             <textarea id="game_answer" rows="4" placeholder="Votre réponse..."></textarea>
@@ -471,19 +492,19 @@
           html = `
             <h3>Question choisie :</h3>
             <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
-              <strong>${g.currentQuestion.question}</strong>
+              <strong>${escapeHTML(g.currentQuestion.question)}</strong>
             </div>
-            <p>⏳ En attente de la réponse de ${opponent}...</p>
+            <p>⏳ En attente de la réponse de ${escapeHTML(opponent)}...</p>
           `;
         }
       }
       else if (g.phase === 'validate') {
         if (myTurn) {
           html = `
-            <h3>Réponse de ${opponent} :</h3>
+            <h3>Réponse de ${escapeHTML(opponent)} :</h3>
             <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px; border-left: 4px solid var(--primary);">
-              <em>"${g.currentQuestion.question}"</em><br><br>
-              <strong>${g.currentAnswer}</strong>
+              <em>"${escapeHTML(g.currentQuestion.question)}"</em><br><br>
+              <strong>${escapeHTML(g.currentAnswer)}</strong>
             </div>
             <button class="success" onclick="playValidate('valid')">✅ Valider (Tour suivant)</button>
             <div class="flex-row">
@@ -495,9 +516,9 @@
           html = `
             <h3>Votre réponse :</h3>
             <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
-              <strong>${g.currentAnswer}</strong>
+              <strong>${escapeHTML(g.currentAnswer)}</strong>
             </div>
-            <p>⏳ En attente de la validation par ${opponent}...</p>
+            <p>⏳ En attente de la validation par ${escapeHTML(opponent)}...</p>
           `;
         }
       }
@@ -524,8 +545,6 @@
     function leaveGame() {
       if(confirm("Voulez-vous vraiment quitter la partie en cours ?")) {
         send('leave_game', { gameId: currentGame.id });
-        currentGame = null;
-        showView('lobby_view');
       }
     }
   </script>
