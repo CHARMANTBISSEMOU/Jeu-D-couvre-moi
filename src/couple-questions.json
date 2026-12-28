@@ -1,0 +1,1802 @@
+[
+  {
+    "id": 10001,
+    "question": "Quel souvenir de nos débuts te fait encore sourire aujourd'hui ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10002,
+    "question": "À quel moment as-tu senti que notre relation devenait importante pour toi ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10003,
+    "question": "Quelle première impression avais-tu de moi et comment a-t-elle évolué ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10004,
+    "question": "Quel détail de notre première rencontre n'aimerais-tu jamais oublier ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10005,
+    "question": "Quel moment de notre histoire aimerais-tu revivre ensemble ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10006,
+    "question": "Quelle difficulté traversée ensemble t'a rendu fier de notre couple ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10007,
+    "question": "Quelle petite habitude de nos débuts aimerais-tu retrouver ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10008,
+    "question": "Quel événement a marqué un tournant positif dans notre relation ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10009,
+    "question": "Quelle chanson te rappelle un moment particulier de notre histoire et pourquoi ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10010,
+    "question": "Quel souvenir inattendu associes-tu à nous deux ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10011,
+    "question": "Quelle surprise que je t'ai faite est restée dans ta mémoire ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10012,
+    "question": "Quel moment t'a donné le sentiment d'être vraiment compris par moi ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10013,
+    "question": "Comment raconterais-tu notre histoire à quelqu'un qui ne nous connaît pas ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10014,
+    "question": "Quel souvenir de nous garderais-tu dans une boîte à souvenirs ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10015,
+    "question": "Qu'est-ce qui nous a rapprochés plus que tu ne l'imaginais ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10016,
+    "question": "Quelle photo de nous représente le mieux notre histoire ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10017,
+    "question": "Quel moment heureux n'avons-nous pas assez célébré ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10018,
+    "question": "Qu'as-tu découvert sur toi depuis que nous sommes ensemble ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10019,
+    "question": "Quelle qualité de notre relation s'est développée avec le temps ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10020,
+    "question": "Quel chapitre de notre histoire as-tu le plus envie d'écrire maintenant ?",
+    "theme": "Notre histoire et nos souvenirs",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10021,
+    "question": "Quels gestes de ma part te font te sentir particulièrement aimé ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10022,
+    "question": "Quels mots aimerais-tu m'entendre dire plus souvent ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10023,
+    "question": "Quand tu rentres après une journée difficile, de quelle attention as-tu besoin ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10024,
+    "question": "Qu'est-ce que je fais sans m'en rendre compte qui te touche ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10025,
+    "question": "Comment aimes-tu que nous exprimions notre affection devant les autres ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10026,
+    "question": "Quel petit geste quotidien pourrait renforcer notre complicité ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10027,
+    "question": "Quelle façon de te montrer mon amour te semble la plus naturelle ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10028,
+    "question": "À quel moment de la journée aimerais-tu que nous prenions davantage de temps pour nous ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10029,
+    "question": "Qu'est-ce qui te fait sentir que tu comptes vraiment pour moi ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10030,
+    "question": "Quelle attention que nous nous portons est parfois sous-estimée ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10031,
+    "question": "Préfères-tu recevoir une surprise, des mots, du temps ensemble ou un service rendu, et pourquoi ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10032,
+    "question": "Comment aimerais-tu que je te félicite quand tu réussis quelque chose ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10033,
+    "question": "Quand avons-nous ri ensemble pour la dernière fois au point d'en oublier le temps ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10034,
+    "question": "Quel surnom affectueux te plaît le plus parmi ceux que nous utilisons ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10035,
+    "question": "Quel geste tendre aimerais-tu que nous gardions même dans les périodes chargées ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10036,
+    "question": "Qu'est-ce qui distingue pour toi l'amour des simples habitudes dans notre couple ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10037,
+    "question": "Comment reconnais-tu mes efforts, même quand je ne les exprime pas clairement ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10038,
+    "question": "Quel compliment sincère aimerais-tu me faire aujourd'hui ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10039,
+    "question": "Quelle façon aimerais-tu que nous ayons de nous retrouver après une absence ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10040,
+    "question": "Qu'est-ce que tu apprécies dans notre complicité que tu ne m'as jamais vraiment expliqué ?",
+    "theme": "Affection et langages de l'amour",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10041,
+    "question": "Quand nous abordons un sujet difficile, qu'est-ce qui t'aide à te sentir écouté ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10042,
+    "question": "Comment souhaites-tu que je te fasse remarquer une chose qui me dérange ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10043,
+    "question": "Quel sujet aimerais-tu aborder avec moi plus librement ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10044,
+    "question": "Comment peux-tu me faire comprendre que tu préfères réfléchir avant de répondre ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10045,
+    "question": "Que signifie pour toi une conversation constructive entre nous ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10046,
+    "question": "Comment souhaiterais-tu que nous parlions de nos besoins sans nous accuser ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10047,
+    "question": "Quel comportement d'écoute devrions-nous développer ensemble ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10048,
+    "question": "Quand tu me racontes un problème, comment savoir si tu veux des conseils ou simplement une écoute ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10049,
+    "question": "Quelle habitude dans nos échanges pourrais-tu améliorer toi-même ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10050,
+    "question": "Qu'est-ce que tu aimerais que je comprenne mieux de ta manière de communiquer ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10051,
+    "question": "Quel sujet préférerais-tu discuter en personne plutôt que par message ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10052,
+    "question": "Comment aimerais-tu que nous nous donnions des nouvelles les jours chargés ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10053,
+    "question": "Qu'est-ce qui te fait parfois hésiter à me parler franchement ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10054,
+    "question": "Comment pourrions-nous nous assurer que nous avons compris la même chose après une discussion ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10055,
+    "question": "Quelle question aimerais-tu que je te pose spontanément chaque semaine ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10056,
+    "question": "Comment souhaiterais-tu que nous réagissions lorsque l'un de nous ne trouve pas les mots ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10057,
+    "question": "Qu'est-ce qui te permet de parler de tes émotions sans te sentir jugé ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10058,
+    "question": "Dans notre quotidien, quelles conversations te nourrissent le plus ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10059,
+    "question": "Quelles conversations reportons-nous trop souvent ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10060,
+    "question": "Quel moment de la semaine serait idéal pour faire le point ensemble ?",
+    "theme": "Communication et écoute",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10061,
+    "question": "Quelle règle commune pourrait nous aider quand une discussion devient tendue ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10062,
+    "question": "Comment veux-tu que nous prenions une pause lors d'un désaccord ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10063,
+    "question": "À quoi reconnais-tu des excuses sincères de ma part ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10064,
+    "question": "Quel comportement devrions-nous éviter absolument pendant une dispute ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10065,
+    "question": "Comment aimerais-tu que nous nous réconciliions après un conflit ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10066,
+    "question": "Quelle différence entre nous as-tu appris à mieux accepter ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10067,
+    "question": "Comment faire la distinction entre un petit incident et un problème récurrent ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10068,
+    "question": "Quand nous ne sommes pas d'accord, qu'est-ce qui te paraît être un compromis équitable ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10069,
+    "question": "Quel signal pourrait nous rappeler que nous sommes dans la même équipe ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10070,
+    "question": "Qu'est-ce qui t'aide à retrouver ton calme lorsque nous nous énervons ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10071,
+    "question": "Comment aborderais-tu un problème qui revient malgré plusieurs discussions ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10072,
+    "question": "Quelle part de responsabilité es-tu prêt à reconnaître dans nos désaccords ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10073,
+    "question": "Comment aimerais-tu que je réagisse si je réalise que je t'ai blessé ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10074,
+    "question": "Quand est-il préférable pour nous de reporter une conversation ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10075,
+    "question": "Que signifie pour toi pardonner sans oublier ce qu'il faut améliorer ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10076,
+    "question": "Comment pouvons-nous parler d'une ancienne blessure sans la transformer en nouvelle accusation ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10077,
+    "question": "Quelle décision commune prendrions-nous mieux à tête reposée ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10078,
+    "question": "Quel exemple de notre histoire illustre une dispute bien résolue ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10079,
+    "question": "Qu'est-ce qui te semble juste si aucun de nous ne peut céder sur un sujet ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10080,
+    "question": "Quel engagement concret pourrais-tu prendre pour mieux gérer nos désaccords ?",
+    "theme": "Désaccords et réparation",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10081,
+    "question": "Qu'est-ce qui entretient le plus ta confiance en moi aujourd'hui ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10082,
+    "question": "Quelles limites personnelles aimerais-tu que nous respections davantage ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10083,
+    "question": "Comment définirais-tu la fidélité dans notre relation ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10084,
+    "question": "Que signifie pour toi avoir chacun une vie privée tout en étant honnêtes ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10085,
+    "question": "Comment souhaites-tu que nous parlions de nos amitiés respectives ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10086,
+    "question": "Quelles situations pourraient créer un malentendu entre nous et comment les éviter ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10087,
+    "question": "Comment aimerais-tu que nous réagissions à la jalousie sans nous contrôler ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10088,
+    "question": "Quelles promesses considérons-nous comme particulièrement importantes ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10089,
+    "question": "Comment reparlerais-tu d'une promesse que nous n'avons pas tenue ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10090,
+    "question": "Quelle différence fais-tu entre être rassuré et surveiller l'autre ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10091,
+    "question": "Qu'est-ce qui t'aide à te sentir en sécurité dans notre relation ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10092,
+    "question": "Comment protégerions-nous nos échanges personnels si quelqu'un cherchait à les connaître ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10093,
+    "question": "Comment aborderais-tu une inquiétude concernant notre relation sans faire d'accusation ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10094,
+    "question": "Quelles informations personnelles souhaites-tu garder pour toi ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10095,
+    "question": "Comment respecterions-nous le droit de chacun à dire non ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10096,
+    "question": "Qu'est-ce qui peut renforcer ta confiance en toi au sein du couple ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10097,
+    "question": "Quelle limite souhaites-tu que nous posions aux interventions de nos proches ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10098,
+    "question": "Comment souhaiterais-tu que nous parlions à un ami d'un problème de couple ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10099,
+    "question": "Qu'est-ce qui te permet de te sentir libre tout en restant engagé ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10100,
+    "question": "Quel engagement envers le respect mutuel te paraît indispensable ?",
+    "theme": "Confiance, loyauté et limites",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10101,
+    "question": "Quand tu te sens dépassé, quelle présence de ma part t'aide le plus ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10102,
+    "question": "Quelle peur concernant l'avenir aimerais-tu pouvoir me confier ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10103,
+    "question": "Qu'est-ce qui te réconforte lorsque tu doutes de toi ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10104,
+    "question": "Comment souhaiterais-tu que je réagisse si tu traverses une période de tristesse ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10105,
+    "question": "Quelle difficulté personnelle aimerais-tu que nous comprenions ensemble ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10106,
+    "question": "Qu'est-ce qui te rend fier de toi ces derniers temps ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10107,
+    "question": "Quel besoin émotionnel trouves-tu parfois difficile à exprimer ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10108,
+    "question": "Comment savoir que tu as besoin d'espace sans prendre cela personnellement ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10109,
+    "question": "Qu'est-ce que tu aimerais que nous gardions en tête lors d'une période de stress ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10110,
+    "question": "Quelle action concrète de ma part te faciliterait une semaine difficile ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10111,
+    "question": "Comment veux-tu être accompagné lorsque tu prends une décision importante ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10112,
+    "question": "De quoi as-tu besoin pour te sentir respecté même dans ta vulnérabilité ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10113,
+    "question": "Quelle inquiétude aimerais-tu que nous apprenions à mieux gérer ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10114,
+    "question": "Quel souvenir douloureux préfères-tu aborder seulement à ton rythme ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10115,
+    "question": "Qu'est-ce que nous faisons déjà bien pour nous soutenir mutuellement ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10116,
+    "question": "Comment pourrions-nous protéger notre équilibre quand nous sommes tous les deux fatigués ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10117,
+    "question": "Quelle réussite personnelle veux-tu que je célèbre avec toi ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10118,
+    "question": "Comment pouvons-nous nous encourager sans nous mettre de pression ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10119,
+    "question": "Que fais-tu habituellement pour prendre soin de toi et comment puis-je respecter cela ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10120,
+    "question": "Quel mot ou quelle phrase pourrait devenir notre rappel de soutien dans les moments difficiles ?",
+    "theme": "Émotions, vulnérabilité et soutien",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10121,
+    "question": "Quelles formes de proximité te procurent le plus de bien-être dans notre relation ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10122,
+    "question": "Comment aimerais-tu que nous parlions de l'intimité sans gêne ni jugement ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10123,
+    "question": "Qu'est-ce qui te fait te sentir respecté lorsque tu exprimes une limite ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10124,
+    "question": "Quels moments de tendresse renforcent notre sentiment de connexion ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10125,
+    "question": "Comment aimerais-tu que nous réagissions lorsque nos envies de proximité ne sont pas les mêmes ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10126,
+    "question": "Quelles habitudes permettent à chacun de se sentir à l'aise dans les moments intimes ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10127,
+    "question": "Que signifie pour toi le consentement dans un couple qui se connaît déjà bien ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10128,
+    "question": "Comment préfères-tu exprimer que tu as besoin de distance ou de repos ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10129,
+    "question": "Qu'est-ce qui te permet de te sentir apprécié au-delà de ton apparence ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10130,
+    "question": "Quel sentiment aimerais-tu retrouver plus souvent lorsque nous sommes seuls ensemble ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10131,
+    "question": "Comment pourrions-nous entretenir la tendresse pendant une période de stress ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10132,
+    "question": "Quels sujets intimes préfères-tu discuter dans un moment choisi ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10133,
+    "question": "Comment aimerais-tu que nous abordions une inquiétude liée à notre intimité ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10134,
+    "question": "Quels petits instants renforcent le lien entre le désir d'être ensemble et la confiance ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10135,
+    "question": "Qu'est-ce qui te donne le sentiment que tes besoins comptent autant que les miens ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10136,
+    "question": "Quelle manière de demander une attention te paraît respectueuse ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10137,
+    "question": "Comment pouvons-nous préserver une proximité qui convienne à chacun ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10138,
+    "question": "Que souhaites-tu que nous fassions si une discussion intime devient inconfortable ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10139,
+    "question": "Qu'apprécies-tu dans la façon dont nous exprimons notre affection sans mots ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10140,
+    "question": "Qu'est-ce qui pourrait améliorer le sentiment de sécurité et de réciprocité dans notre intimité ?",
+    "theme": "Intimité, tendresse et respect",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10141,
+    "question": "Quel rituel simple aimerais-tu instaurer dans notre quotidien ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10142,
+    "question": "Comment répartirions-nous les tâches si nous vivions ensemble ou si notre organisation changeait ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10143,
+    "question": "Qu'est-ce qui rend nos journées communes plus agréables ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10144,
+    "question": "Comment souhaites-tu gérer les imprévus de dernière minute quand ils affectent nos plans ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10145,
+    "question": "Quel moment de la journée serait le meilleur pour nous retrouver ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10146,
+    "question": "Quelle tâche pourrions-nous faire ensemble pour la rendre plus plaisante ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10147,
+    "question": "Qu'aimerais-tu changer dans notre façon de préparer les sorties ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10148,
+    "question": "Comment veux-tu équilibrer tes études, ton travail et notre relation ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10149,
+    "question": "Quelle habitude de vie commune devrions-nous éviter de laisser s'installer ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10150,
+    "question": "Comment pouvons-nous tenir compte de nos rythmes de sommeil différents ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10151,
+    "question": "Qu'est-ce que tu aimerais que nous simplifiions dans notre organisation ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10152,
+    "question": "Comment gérer le téléphone quand nous passons du temps ensemble ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10153,
+    "question": "Quelles activités chacun devrait-il pouvoir pratiquer sans l'autre ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10154,
+    "question": "Quel petit rendez-vous régulier serait réaliste même avec peu de temps ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10155,
+    "question": "Comment préférerais-tu que nous organisions une période particulièrement chargée ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10156,
+    "question": "Qu'est-ce qui t'aide à respecter les engagements que nous prenons ensemble ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10157,
+    "question": "Comment souhaiterais-tu que nous prenions des décisions pratiques concernant le repas ou les sorties ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10158,
+    "question": "Quel endroit de notre quotidien pourrait devenir notre lieu préféré pour discuter ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10159,
+    "question": "Quelle chose devrions-nous préparer à l'avance pour éviter les tensions ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10160,
+    "question": "Quel changement concret rendrait le temps passé ensemble encore meilleur cette semaine ?",
+    "theme": "Quotidien, organisation et temps",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10161,
+    "question": "Comment imagines-tu notre couple dans un an ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10162,
+    "question": "Quelle priorité personnelle espères-tu atteindre au cours des prochaines années ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10163,
+    "question": "Quel projet commun aimerais-tu que nous construisions progressivement ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10164,
+    "question": "Comment voudras-tu que nous nous soutenions si nos parcours professionnels évoluent différemment ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10165,
+    "question": "Quel mode de vie espères-tu partager avec moi à long terme ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10166,
+    "question": "Qu'est-ce qui te paraît important avant de prendre un engagement de vie plus grand ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10167,
+    "question": "Quel endroit aimerais-tu découvrir ou habiter un jour avec moi ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10168,
+    "question": "Comment définirais-tu une réussite commune au-delà de l'argent ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10169,
+    "question": "Quelle place souhaiterais-tu laisser à nos rêves individuels ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10170,
+    "question": "Quel projet nous rendrait fiers même s'il demande plusieurs années ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10171,
+    "question": "Comment prendrions-nous une décision si une opportunité obligeait l'un de nous à déménager ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10172,
+    "question": "Quels objectifs souhaiterais-tu que nous examinions à la fin de chaque année ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10173,
+    "question": "Quelles responsabilités te sens-tu prêt à prendre dans notre avenir commun ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10174,
+    "question": "Comment aimerais-tu que nous accueillions les changements inattendus de nos projets ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10175,
+    "question": "Qu'est-ce qui serait pour toi un signe que nous grandissons dans la même direction ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10176,
+    "question": "Quelle compétence aimerais-tu apprendre avec moi ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10177,
+    "question": "Que souhaites-tu construire sans attendre que tout soit parfait ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10178,
+    "question": "Comment pouvons-nous soutenir une ambition de l'autre sans oublier nos propres besoins ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10179,
+    "question": "Quel souhait à long terme aimerais-tu que nous transformions en une première action ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10180,
+    "question": "Quelle promesse réaliste aimerais-tu que nous nous fassions pour notre avenir ?",
+    "theme": "Projets, ambition et avenir",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10181,
+    "question": "Comment aimerais-tu que nous parlions d'argent sans gêne ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10182,
+    "question": "Quelles dépenses communes te semblent prioritaires ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10183,
+    "question": "Quel degré d'indépendance financière souhaites-tu conserver dans notre couple ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10184,
+    "question": "Comment déciderions-nous ensemble d'un achat coûteux ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10185,
+    "question": "Qu'est-ce que tu considères comme une répartition équitable des dépenses ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10186,
+    "question": "Quelle habitude d'épargne souhaiterais-tu développer avec moi ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10187,
+    "question": "Comment aimerais-tu que nous gérions une période où l'un gagne moins que l'autre ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10188,
+    "question": "Quelle place accordes-tu aux cadeaux dans notre relation, indépendamment de leur prix ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10189,
+    "question": "Comment distinguer pour nous les besoins essentiels des envies ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10190,
+    "question": "Quel budget aimerais-tu réserver aux moments passés ensemble ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10191,
+    "question": "Comment réagirais-tu si nos priorités financières devenaient très différentes ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10192,
+    "question": "Quels engagements financiers souhaiterais-tu discuter avant de les prendre ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10193,
+    "question": "Comment soutenir les ambitions entrepreneuriales de l'autre sans négliger nos responsabilités ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10194,
+    "question": "Quelles attentes as-tu concernant une éventuelle caisse commune ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10195,
+    "question": "Quel objectif financier aimerais-tu que nous poursuivions ensemble ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10196,
+    "question": "Comment aimerais-tu que nous partagions les informations financières qui nous concernent tous les deux ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10197,
+    "question": "Qu'est-ce qui t'aiderait à ne pas associer notre valeur personnelle à nos revenus ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10198,
+    "question": "Comment réagirions-nous à une dépense imprévue importante ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10199,
+    "question": "Quelle liberté de décision sur ton propre argent te semble indispensable ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10200,
+    "question": "Comment faire en sorte que l'argent ne devienne pas une source de pouvoir de l'un sur l'autre ?",
+    "theme": "Argent, travail et responsabilités",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10201,
+    "question": "Quelle valeur héritée de ta famille aimerais-tu transmettre dans notre relation ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10202,
+    "question": "Comment aimerais-tu que nous passions les fêtes importantes avec nos proches ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10203,
+    "question": "Quelles frontières souhaites-tu établir entre les décisions du couple et les conseils de nos familles ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10204,
+    "question": "Comment pouvons-nous comprendre nos traditions respectives ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10205,
+    "question": "Quelle place veux-tu donner à nos amis communs ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10206,
+    "question": "Comment souhaiterais-tu que je réagisse si un proche critique notre relation ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10207,
+    "question": "Quels aspects de ton éducation aimerais-tu que je comprenne mieux ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10208,
+    "question": "Quelle place les convictions ou la spiritualité occupent-elles pour toi dans notre couple ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10209,
+    "question": "Comment gérerions-nous une différence importante entre nos valeurs ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10210,
+    "question": "Qu'est-ce qu'accueillir et respecter les proches de l'autre signifie pour toi ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10211,
+    "question": "Quelle tradition aimerais-tu que nous inventions ensemble ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10212,
+    "question": "Comment choisirions-nous les personnes auprès de qui nous cherchons un conseil ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10213,
+    "question": "Comment pourrions-nous nous soutenir face aux attentes de nos familles ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10214,
+    "question": "Quelle responsabilité envers tes proches te tient particulièrement à cœur ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10215,
+    "question": "Quelles conversations familiales aimerais-tu préparer avec moi à l'avance ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10216,
+    "question": "Comment réagirions-nous si nos proches avaient des besoins incompatibles avec nos projets ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10217,
+    "question": "Quelle valeur de respect souhaiterais-tu que nous appliquions avec nos entourages ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10218,
+    "question": "Comment imagines-tu notre place dans une communauté au fil du temps ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10219,
+    "question": "Qu'est-ce qui définit une famille heureuse selon toi ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10220,
+    "question": "Comment garder notre identité de couple tout en respectant nos différentes origines ?",
+    "theme": "Famille, valeurs et entourage",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10221,
+    "question": "Que signifie pour toi l'engagement à long terme dans notre couple ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10222,
+    "question": "Quelles attentes aimerais-tu clarifier avant de partager un foyer ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10223,
+    "question": "Comment te représentes-tu l'idée d'un mariage, si c'est un projet pour toi ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10224,
+    "question": "Quelles conditions te feraient sentir prêt pour une étape importante de notre vie commune ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10225,
+    "question": "Comment voudrais-tu que nous abordions la question d'avoir ou non des enfants ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10226,
+    "question": "Si nous devenions parents, quelles valeurs aimerais-tu transmettre en priorité ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10227,
+    "question": "Quelles responsabilités parentales devrions-nous discuter avant de nous engager ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10228,
+    "question": "Comment souhaiterais-tu que nous réagissions si nos souhaits de parentalité différaient ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10229,
+    "question": "Quel équilibre imagines-tu entre vie de couple et responsabilités familiales ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10230,
+    "question": "Quelles décisions concernant un futur logement seraient importantes pour toi ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10231,
+    "question": "Comment définirais-tu le partage équitable des responsabilités domestiques ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10232,
+    "question": "Comment garderions-nous du temps pour notre couple avec davantage de responsabilités ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10233,
+    "question": "À quels signes reconnaîtrais-tu que nous sommes prêts pour une grande décision ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10234,
+    "question": "Quel rôle voudrais-tu que nos familles jouent dans les grandes étapes de notre vie ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10235,
+    "question": "Qu'aimerais-tu discuter avant de décider d'une date ou d'un calendrier commun ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10236,
+    "question": "Comment ferions-nous si un projet commun devait être reporté ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10237,
+    "question": "Quelle place la stabilité a-t-elle dans ta vision de l'avenir familial ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10238,
+    "question": "Comment veux-tu que nous parlions de la santé et de la protection de chacun ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10239,
+    "question": "Quelle vision du foyer t'inspire le plus ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10240,
+    "question": "Quelles décisions relatives à notre avenir devraient toujours être prises ensemble ?",
+    "theme": "Engagement, foyer et parentalité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10241,
+    "question": "Quelle sortie simple aimerais-tu faire avec moi prochainement ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10242,
+    "question": "Quel défi amusant pourrions-nous essayer ensemble ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10243,
+    "question": "Quel jeu de société ou activité nous ferait particulièrement rire ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10244,
+    "question": "Quel repas aimerais-tu que nous apprenions à préparer à deux ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10245,
+    "question": "Si nous pouvions organiser une journée surprise à tour de rôle, que choisirais-tu ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10246,
+    "question": "Quelle série ou quel film aimerais-tu revoir avec moi et pourquoi ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10247,
+    "question": "Quel lieu proche aimerais-tu explorer pendant un week-end ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10248,
+    "question": "Quel talent de l'autre aimerais-tu découvrir de façon ludique ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10249,
+    "question": "Quelle activité de ton enfance aimerais-tu me faire essayer ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10250,
+    "question": "Quel pique-nique idéal imagines-tu pour nous ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10251,
+    "question": "Si notre couple avait une devise drôle, ce serait quoi ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10252,
+    "question": "Quel cadeau fait main aimerais-tu recevoir ou offrir ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10253,
+    "question": "Quel concours amical pourrions-nous organiser ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10254,
+    "question": "Quelle playlist aimerais-tu construire avec moi ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10255,
+    "question": "Quel souvenir voudrais-tu créer pendant notre prochaine sortie ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10256,
+    "question": "Quel objet symbolique choisirais-tu pour représenter notre complicité ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10257,
+    "question": "Comment décorerais-tu un espace qui soit vraiment à notre image ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10258,
+    "question": "Quelle petite aventure spontanée nous conviendrait le mieux ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10259,
+    "question": "Quelle journée parfaite sans dépense importante imagines-tu pour nous ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10260,
+    "question": "Quel nouveau rituel amusant pouvons-nous tester ce mois-ci ?",
+    "theme": "Loisirs, surprises et complicité",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10261,
+    "question": "Quelle partie de ta personnalité as-tu envie de développer davantage ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10262,
+    "question": "Qu'est-ce qui te rend heureux indépendamment de notre relation ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10263,
+    "question": "Comment pourrais-je respecter ton temps personnel tout en te soutenant ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10264,
+    "question": "Quel rêve personnel aimerais-tu poursuivre sans te sentir obligé de le partager entièrement ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10265,
+    "question": "Quelles activités te permettent de te ressourcer ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10266,
+    "question": "Quel changement de vie te ferait le plus peur et comment voudrais-tu l'aborder ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10267,
+    "question": "Comment pouvons-nous être ensemble sans perdre notre autonomie ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10268,
+    "question": "Quelles qualités aimerais-tu que nous apprenions l'un de l'autre ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10269,
+    "question": "Quel objectif de santé ou de bien-être souhaiterais-tu poursuivre à ton rythme ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10270,
+    "question": "Qu'est-ce que tu as appris de tes erreurs depuis que nous sommes ensemble ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10271,
+    "question": "Quelle limite personnelle as-tu appris à mieux exprimer ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10272,
+    "question": "Quel aspect de notre quotidien t'aide à devenir la personne que tu souhaites être ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10273,
+    "question": "Comment voudrais-tu que je réagisse lorsque nos opinions évoluent ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10274,
+    "question": "Quel temps aimerais-tu consacrer à tes proches ou à tes projets personnels ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10275,
+    "question": "Comment nous encourager à essayer des choses nouvelles sans nous comparer ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10276,
+    "question": "Qu'est-ce qui te donne le sentiment d'être accepté tel que tu es ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10277,
+    "question": "Quel défi aimerais-tu relever seul avec mon soutien moral ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10278,
+    "question": "Comment aimerais-tu que nous nous donnions des retours honnêtes sans nous dévaloriser ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10279,
+    "question": "Quelle prise de conscience récente aimerais-tu partager avec moi ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10280,
+    "question": "Quel progrès personnel espères-tu reconnaître en toi dans six mois ?",
+    "theme": "Évolution personnelle et respect de soi",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10281,
+    "question": "Si nous avons chacun une obligation importante le même jour, comment nous organiser ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10282,
+    "question": "Si l'un de nous doit d'urgence faire une dépense commune, comment communiquer ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10283,
+    "question": "Si nous sommes invités à deux événements différents, comment choisir ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10284,
+    "question": "Si un proche nous demande de garder un secret qui concerne notre couple, que faire ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10285,
+    "question": "Si nous traversons plusieurs semaines sans beaucoup de temps ensemble, comment préserver notre lien ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10286,
+    "question": "Si un message écrit est mal interprété, comment clarifier la situation ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10287,
+    "question": "Si l'un de nous oublie un engagement, quelle réparation serait appropriée ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10288,
+    "question": "Si nous sommes en déplacement séparément, quelles habitudes de communication nous conviennent ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10289,
+    "question": "Si l'un change d'avis sur un projet commun, quelle est la meilleure façon d'en parler ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10290,
+    "question": "Si une personne nous manque de respect en public, comment préférons-nous réagir ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10291,
+    "question": "Si un de nos proches traverse une crise et a besoin d'aide, comment équilibrer nos responsabilités ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10292,
+    "question": "Si nous n'avons pas le même budget pour les vacances, comment choisir une solution équitable ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10293,
+    "question": "Si une décision nous touche tous les deux mais qu'un seul peut être présent, comment maintenir la confiance ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10294,
+    "question": "Si une rumeur circule sur notre couple, comment déciderions-nous d'y répondre ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10295,
+    "question": "Si nous recevons une opportunité de travail dans des villes différentes, quels critères comparer ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10296,
+    "question": "Si l'un de nous se sent épuisé par les tâches quotidiennes, comment réajuster l'organisation ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10297,
+    "question": "Si nous avons des opinions opposées sur une question de société, comment en discuter sans mépris ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10298,
+    "question": "Si une période difficile nous oblige à revoir nos projets, sur quoi nous appuyer ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10299,
+    "question": "Si l'un de nous a besoin d'un accompagnement extérieur pour traverser une difficulté, comment le soutenir ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  },
+  {
+    "id": 10300,
+    "question": "Si nous pouvions améliorer une seule chose dans notre couple dès demain, laquelle choisirions-nous ?",
+    "theme": "Situations concrètes et décisions à deux",
+    "context": "couple_etabli"
+  }
+]

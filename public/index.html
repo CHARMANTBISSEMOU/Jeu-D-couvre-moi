@@ -184,6 +184,10 @@
         </details>
       </div>
       <div class="card">
+        <h3>Questions pour couples</h3>
+        <p id="admin_question_count">Chargement...</p>
+      </div>
+      <div class="card">
         <h3>Demandes en attente</h3>
         <div id="admin_pending_list">Aucune demande.</div>
       </div>
@@ -208,6 +212,9 @@
         <button class="secondary" onclick="logout()" style="width: auto; padding: 8px 15px; margin: 0;">Déconnexion</button>
       </div>
       
+      <div class="card">
+        <p id="lobby_question_count">Questions pour les personnes déjà en couple.</p>
+      </div>
       <div class="card">
         <h3>Mes défis et parties</h3><div id="my_data"><p>Aucun défi.</p></div>
       </div>
@@ -307,6 +314,10 @@
           totalQuestionsCount = data.questions?.length || 0;
           break;
         case 'lobby_update':
+          if(Number.isInteger(data.questionCount)) {
+            totalQuestionsCount=data.questionCount;
+            document.getElementById('lobby_question_count').textContent=data.questionCount+' questions pour les personnes déjà en couple.';
+          }
           if(!currentGame) renderLobby(data.players);
           break;
         case 'admin_own_password_changed':
@@ -369,6 +380,7 @@
 
     // -- ADMIN --
     function renderAdmin(data) {
+      document.getElementById('admin_question_count').textContent=(data.questions?.length||0)+' questions actives pour renforcer votre relation.';
       const pendingList = document.getElementById('admin_pending_list');
       if (data.pendingRequests.length === 0) pendingList.innerHTML = "<p>Aucune demande.</p>";
       else {
@@ -502,6 +514,7 @@
         if (!myTurn) {
           html = `
             <h3>Question choisie :</h3>
+            ${g.currentQuestion.theme ? `<p><small>${escapeHTML(g.currentQuestion.theme)}</small></p>` : ''}
             <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
               <strong>${escapeHTML(g.currentQuestion.question)}</strong>
             </div>
@@ -512,6 +525,7 @@
         } else {
           html = `
             <h3>Question choisie :</h3>
+            ${g.currentQuestion.theme ? `<p><small>${escapeHTML(g.currentQuestion.theme)}</small></p>` : ''}
             <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
               <strong>${escapeHTML(g.currentQuestion.question)}</strong>
             </div>

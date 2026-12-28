@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import seedQuestions from "./questions.json";
+import coupleQuestions from "./couple-questions.json";
 
 const encoder = new TextEncoder();
 const toHex = x => Array.from(new Uint8Array(x), b => b.toString(16).padStart(2, "0")).join("");
@@ -41,9 +42,29 @@ export class GameHub extends DurableObject {
     this.ctx=ctx; this.env=env; this.sql=ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS records (kind TEXT NOT NULL, id TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(kind,id))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)");
-    if(!this.get("meta","seeded")) {
-      for(const q of seedQuestions) this.put("question",String(q.id),q);
-      this.put("meta","seeded",true);
+    if(!this.get("meta","couple_questions_v1")) {
+      this.ctx.storage.transactionSync(()=>{
+        // Archive unchanged legacy questions only; preserve administrator additions/edits and active games.
+        for(const legacy of seedQuestions) {
+          const existing=this.get("question",legacy.id);
+          if(existing?.question===legacy.question){
+            this.put("question_archive",legacy.id,existing);
+            this.remove("question",legacy.id);
+          }
+        }
+        const used=new Set(this.all("question").map(q=>q.id));
+        const texts=new Set(this.all("question").map(q=>q.question.trim().toLocaleLowerCase("fr")));
+        let spare=20000;
+        for(const q of coupleQuestions){
+          if(texts.has(q.question.trim().toLocaleLowerCase("fr")))continue;
+          let id=q.id;
+          if(used.has(id)){while(used.has(spare))spare++;id=spare++;}
+          this.put("question",id,{...q,id});
+          used.add(id);texts.add(q.question.trim().toLocaleLowerCase("fr"));
+        }
+        this.put("meta","seeded",true);
+        this.put("meta","couple_questions_v1",true);
+      });
     }
   }
   get(kind,id) { const r=this.sql.exec("SELECT value FROM records WHERE kind=? AND id=?",kind,String(id)).toArray()[0]; return r?JSON.parse(r.value):null; }
@@ -70,7 +91,27 @@ export class GameHub extends DurableObject {
     const online=new Set(this.sockets().map(ws=>this.user(ws)?.name).filter(Boolean)), games=this.all("game");
     return this.all("user").map(u=>({name:u.name,isOnline:online.has(u.name),status:games.some(g=>g.playerX===u.name||g.playerY===u.name)?"in_game":"available"}));
   }
-  lobby() { const players=this.players(); for(const ws of this.sockets()) if(this.user(ws)) this.send(ws,{type:"lobby_update",players}); }
+  lobby() { const players=this.players(),questionCount=this.all("question").length; for(const ws of this.sockets()) if(this.user(ws)) this.send(ws,{type:"lobby_update",players,questionCount}); }
+  selectCoupleQuestion(game) {
+    const questions=this.all("question");
+    const available=questions.filter(q=>!game.usedQuestionIds.includes(q.id));
+    if(!available.length)return null;
+    const pair=JSON.stringify([game.playerX,game.playerY].sort());
+    const prior=this.get("question_history",pair)||[];
+    const priorSet=new Set(prior);
+    let pool=available.filter(q=>!priorSet.has(q.id));
+    const refreshed=pool.length===0;
+    if(refreshed)pool=available;
+    const counts=new Map();
+    for(const id of game.usedQuestionIds){
+      const q=questions.find(item=>item.id===id);
+      if(q){const theme=q.theme||"Autres questions";counts.set(theme,(counts.get(theme)||0)+1);}
+    }
+    const min=Math.min(...pool.map(q=>counts.get(q.theme||"Autres questions")||0));
+    pool=pool.filter(q=>(counts.get(q.theme||"Autres questions")||0)===min);
+    const question=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];
+    return {question,pair,history:[...new Set([...(refreshed?[]:prior),question.id])].slice(-2000)};
+  }
   admin() {
     const data={type:"admin_update",pendingRequests:this.all("request"),users:this.all("user").map(({name,isAdmin})=>({name,isAdmin})),
       games:this.all("game").map(({id,playerX,playerY,turn,phase})=>({id,playerX,playerY,turn,phase})),questions:this.all("question")};
@@ -163,12 +204,15 @@ export class GameHub extends DurableObject {
       } else if(type==="admin_delete_user") {
         const u=this.get("user",d.name);if(!u || u.isAdmin)return this.err(ws,"Compte protégé ou introuvable.");
         this.remove("user",u.name);this.invalidate(u.name);
+        for(const row of this.sql.exec("SELECT id FROM records WHERE kind='question_history'").toArray()){
+          try{if(JSON.parse(row.id).includes(u.name))this.remove("question_history",row.id);}catch{}
+        }
         for(const c of this.all("challenge").filter(c=>c.target===u.name||c.challenger===u.name)){this.remove("challenge",c.id);this.userData(c.target===u.name?c.challenger:c.target);}
         for(const g of this.all("game").filter(g=>g.playerX===u.name||g.playerY===u.name))this.endGame(g);
         this.admin();this.lobby();
       } else if(type==="admin_save_questions") {
         if(!Array.isArray(d.questions)||d.questions.length<1||d.questions.length>1000)return this.err(ws,"Liste de questions invalide.");
-        const qs=d.questions.map(q=>({id:q.id,question:safeText(q.question,500)}));
+        const qs=d.questions.map(q=>({id:q.id,question:safeText(q.question,500),theme:safeText(q.theme,100)||this.get("question",q.id)?.theme||"Autres questions",context:"couple_etabli"}));
         if(qs.some(q=>!Number.isSafeInteger(q.id)||q.id<1||!q.question)||new Set(qs.map(q=>q.id)).size!==qs.length)return this.err(ws,"Questions invalides ou identifiants répétés.");
         this.ctx.storage.transactionSync(()=>{this.sql.exec("DELETE FROM records WHERE kind='question'");for(const q of qs)this.put("question",q.id,q);});this.admin();
       } else return this.err(ws,"Action inconnue.");
@@ -197,9 +241,13 @@ export class GameHub extends DurableObject {
     if(type==="play_turn_choose" && myTurn && g.phase==="choose") {
       const num=Number(d.number);if(!Number.isSafeInteger(num)||num<1||num>1000)return this.err(ws,"Choisissez un nombre de 1 à 1000.","game_error");
       const used=g.turn==="X"?g.usedNumbersX:g.usedNumbersY;
-      const qs=this.all("question").filter(q=>!g.usedQuestionIds.includes(q.id));
-      if(used.includes(num)||!qs.length)return this.err(ws,"Numéro déjà utilisé ou plus de questions.","game_error");
-      used.push(num);const q=qs[crypto.getRandomValues(new Uint32Array(1))[0]%qs.length];g.usedQuestionIds.push(q.id);g.currentQuestion=q;g.phase="answer";this.state(g);this.notify(g.playerX===name?g.playerY:g.playerX,"À votre tour","Une question vous attend.");return;
+      if(used.includes(num))return this.err(ws,"Numéro déjà utilisé.","game_error");
+      const selection=this.selectCoupleQuestion(g);
+      if(!selection)return this.err(ws,"Plus de questions disponibles dans cette partie.","game_error");
+      const q=selection.question;
+      used.push(num);g.usedQuestionIds.push(q.id);g.currentQuestion=q;g.phase="answer";
+      this.ctx.storage.transactionSync(()=>{this.put("question_history",selection.pair,selection.history);this.put("game",g.id,g);});
+      this.state(g);this.notify(g.playerX===name?g.playerY:g.playerX,"À votre tour","Une question vous attend.");return;
     }
     if(type==="play_turn_answer"&&!myTurn&&g.phase==="answer") {
       const answer=safeText(d.answer,4000);if(!answer)return this.err(ws,"Réponse invalide.","game_error");

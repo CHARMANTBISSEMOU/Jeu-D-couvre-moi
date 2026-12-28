@@ -9,11 +9,20 @@ const root=process.cwd(), url='http://localhost';
 const password='StrictlyFictitiousTestOnly!123456';
 const bundle=await build({entryPoints:['src/worker.js'],bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
 const html=await readFile(join(root,'public/index.html'),'utf8');
+const activeQuestions=JSON.parse(await readFile(join(root,'src/couple-questions.json'),'utf8'));
+const workerSource=await readFile(join(root,'src/worker.js'),'utf8');
+const legacyStart=workerSource.indexOf('    if(!this.get("meta","couple_questions_v1"))');
+const legacyEnd=workerSource.indexOf('\n  }\n  get(kind,id)',legacyStart);
+assert.ok(legacyStart>0&&legacyEnd>legacyStart);
+const legacySource=workerSource.slice(0,legacyStart)+
+  '    if(!this.get("meta","seeded")){for(const q of seedQuestions)this.put("question",q.id,q);this.put("meta","seeded",true);}' +
+  workerSource.slice(legacyEnd);
+const legacyBundle=await build({stdin:{contents:legacySource,resolveDir:join(root,'src'),sourcefile:'worker-legacy.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
 let mf;
-async function start(dir) {
+async function start(dir, contents=bundle.outputFiles[0].text) {
   mf=new Miniflare({host:'127.0.0.1',port:0,enableDevRegistry:false,telemetry:{enabled:false},resourcePersistencePath:dir,
     workers:[{config:{name:'game',compatibilityDate:'2026-12-01',
-      manifest:{mainModule:'worker.js',modules:{'worker.js':{type:'esm',contents:bundle.outputFiles[0].text}}},
+      manifest:{mainModule:'worker.js',modules:{'worker.js':{type:'esm',contents}}},
       env:{GAME:{type:'durable-object',worker:'game',exportName:'GameHub'},ADMIN_NAME:{type:'text',value:'Charles'},
         ADMIN_PASSWORD:{type:'text',value:password},ASSETS:{type:'fetcher',handler:()=>new Response(html,{headers:{'Content-Type':'text/html'}})}},
       exports:{GameHub:{type:'durable-object',storage:'sqlite'}}}}]});
@@ -37,6 +46,11 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
     for(const f of ['/db.json','/server.js','/questions.json','/.dev.vars'])assert.equal((await request(f)).status,404);
     const home=await request('/');assert(home.ok);assert.match(await home.text(),/Découvre-moi/);
     const admin=await client();clients.push(admin);await login(admin,'Charles',password);
+    const questionList=(await admin.next('admin_update')).questions;
+    assert.equal(questionList.length,300);
+    assert.equal(new Set(questionList.map(q=>q.theme)).size,15);
+    assert.equal(new Set(questionList.map(q=>q.question)).size,300);
+    assert.ok(questionList.every(q=>q.context==='couple_etabli'));
     const creds={};
     for(const name of ['TestAlice','TestBob','TestIntrus']) {
       const c=await client();clients.push(c);c.send('request_account',{name,phone:'000000000'});
@@ -66,9 +80,14 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
     alice.send('play_turn_validate',{gameId:game.id,action:'valid'});
     const turn=(await bob.next('game_state',m=>m.state.phase==='choose')).state;
     assert.equal(turn.turn,'Y');assert.deepEqual(turn.usedQuestionIds,[question.id]);
+    assert.equal(question.context,'couple_etabli');
+    assert.ok(question.theme);
     for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
     const re=await client();clients.push(re);await login(re,'TestBob',creds.TestBob);
     const resumed=await re.next('user_data');assert.equal(resumed.games[0].id,game.id);assert.equal(resumed.games[0].turn,'Y');
+    re.send('play_turn_choose',{gameId:game.id,number:3});
+    const second=(await re.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
+    assert.notEqual(second.id,question.id);assert.notEqual(second.theme,question.theme);
     re.send('leave_game',{gameId:game.id});await re.next('game_cancelled');
     re.send('admin_delete_user',{name:'TestAlice'});await re.next('error');
     re.send('admin_change_own_password',{currentPassword:creds.TestBob,newPassword:'FictitiousOnly67890'});await re.next('error');
@@ -82,4 +101,38 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
     assert.ok((await fresh.next('admin_update')).users.find(u=>u.name==='Charles').isAdmin);
     assert.ok((await fresh.next('lobby_update')).players.some(u=>u.name==='TestAlice'));
   } finally {for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('legacy bank migration preserves custom questions, accounts and active game; idempotent', {timeout:90000}, async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-upgrade-'));let proc;let clients=[];
+ try {
+   proc=await start(dir,legacyBundle.outputFiles[0].text);
+   const admin=await client();clients.push(admin);await login(admin,'Charles',password);
+   const legacy=(await admin.next('admin_update')).questions;assert.equal(legacy.length,129);
+   const edited=legacy.map((q,i)=>i===0?{...q,question:'Question personnalisée fictive du couple ?'}:q);
+   admin.send('admin_save_questions',{questions:edited});
+   await admin.next('admin_update',m=>m.questions.some(q=>q.question===edited[0].question));
+   const p=await client();clients.push(p);p.send('request_account',{name:'TestPartenaire',phone:'000000000'});await p.next('request_success');
+   const requests=await admin.next('admin_update',m=>m.pendingRequests.some(x=>x.name==='TestPartenaire'));
+   admin.send('admin_approve',{id:requests.pendingRequests.find(x=>x.name==='TestPartenaire').id});
+   const pass=(await admin.next('admin_password_show',m=>m.name==='TestPartenaire')).password;
+   await login(p,'TestPartenaire',pass);
+   admin.send('challenge',{targetName:'TestPartenaire'});let challenge=(await p.next('challenge_received')).challenge;
+   p.send('accept_challenge',{id:challenge.id});const game=(await admin.next('game_state')).state;
+   admin.send('play_turn_choose',{gameId:game.id,number:1});const oldQuestion=(await admin.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
+   const updated=await client();clients.push(updated);await login(updated,'Charles',password);
+   const bank=(await updated.next('admin_update')).questions;assert.equal(bank.length,301);
+   assert.equal(bank.filter(q=>q.id>=10001).length,activeQuestions.length);
+   assert.ok(bank.some(q=>q.question===edited[0].question));
+   assert.ok(!bank.some(q=>q.question===legacy[1].question));
+   const saved=(await updated.next('user_data')).games[0];
+   assert.equal(saved.id,game.id);assert.deepEqual(saved.currentQuestion,oldQuestion);
+   const p2=await client();clients.push(p2);await login(p2,'TestPartenaire',pass);
+   p2.send('play_turn_answer',{gameId:game.id,answer:'Réponse test préservée'});
+   await updated.next('game_state',m=>m.state.phase==='validate');
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
+   const final=await client();clients.push(final);await login(final,'Charles',password);
+   assert.equal((await final.next('admin_update')).questions.length,301);
+ } finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
