@@ -207,3 +207,34 @@ test('four-digit player codes: generate, copy control, reset, admin separation a
     assert.match(page,/resetPlayerCode/);
   }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
+
+test('offline challenge is stored, delivered on login after restart and accepted with challenger offline', {timeout:90000}, async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'offline-challenge-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   proc=await start(dir);
+   const admin=await open();await login(admin,'Charles',password);
+   admin.send('admin_create_user',{name:'Absent'});
+   await admin.next('admin_user_created',m=>m.name==='Absent');
+   const pin=(await admin.next('admin_password_show',m=>m.name==='Absent')).password;
+   assert.equal((await admin.next('lobby_update',m=>m.players.some(p=>p.name==='Absent'))).players.find(p=>p.name==='Absent').isOnline,false);
+   admin.send('challenge',{targetName:'Absent'});
+   const sent=await admin.next('challenge_sent');
+   assert.equal(sent.targetName,'Absent');assert.equal(sent.targetOnline,false);
+   assert.equal((await admin.next('user_data',m=>m.challenges.length===1)).challenges[0].id,sent.challengeId);
+   admin.send('challenge',{targetName:'Absent'});await admin.next('error');
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
+   const player=await open();await login(player,'Absent',pin);
+   const pending=(await player.next('user_data')).challenges;
+   assert.equal(pending.length,1);assert.equal(pending[0].id,sent.challengeId);
+   player.send('accept_challenge',{id:sent.challengeId});
+   const game=(await player.next('game_state')).state;
+   assert.equal(game.playerX,'Charles');assert.equal(game.playerY,'Absent');
+   const later=await open();await login(later,'Charles',password);
+   const restored=await later.next('user_data');
+   assert.equal(restored.challenges.length,0);assert.equal(restored.games[0].id,game.id);
+   const page=await (await request('/')).text();
+   assert.match(page,/if \(p.status !== 'in_game'\)/);
+   assert.match(page,/retrouvera le défi à sa prochaine connexion/);
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});

@@ -333,6 +333,8 @@ export class GameHub extends DurableObject {
       if(!target||target.name===name||busy(name)||busy(target.name))return this.err(ws,"Joueur indisponible.");
       if(this.all("challenge").some(c=>(c.challenger===name&&c.target===target.name)||(c.target===name&&c.challenger===target.name)))return this.err(ws,"Défi déjà en attente.");
       const c={id:random(),challenger:name,target:target.name,timestamp:Date.now()};this.put("challenge",c.id,c);
+      const targetOnline=this.players().some(p=>p.name===target.name&&p.isOnline);
+      this.send(ws,{type:"challenge_sent",targetName:target.name,targetOnline,challengeId:c.id});
       this.to(target.name,{type:"challenge_received",challenge:c,challengerName:name});this.userData(name);this.userData(target.name);this.notify(target.name,"Nouveau défi","Un joueur vous a envoyé un défi.");return;
     }
     if(type==="accept_challenge"||type==="reject_challenge") {

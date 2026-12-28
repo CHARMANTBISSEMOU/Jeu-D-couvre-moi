@@ -236,7 +236,8 @@
         <h3>Mes défis et parties</h3><div id="my_data"><p>Aucun défi.</p></div>
       </div>
       <div class="card">
-        <h3>Joueurs en ligne</h3>
+        <h3>Joueurs</h3>
+        <p style="font-size:.9em;">Vous pouvez aussi défier un joueur hors ligne : il retrouvera le défi à sa prochaine connexion.</p>
         <div id="lobby_players_list">
           <p>Recherche des joueurs...</p>
         </div>
@@ -382,6 +383,9 @@
           break;
         case 'admin_password_show':
           if(isAdmin) showPlayerCode(data.name,data.password);
+          break;
+        case 'challenge_sent':
+          showNotification(data.targetOnline?'Défi envoyé à '+data.targetName+'.':'Défi enregistré pour '+data.targetName+' ; en attente de sa prochaine connexion.');
           break;
         case 'challenge_received':
           showChallengeModal(data.challenge);
@@ -542,7 +546,7 @@
           let statusText = p.isOnline ? (p.status === 'in_game' ? 'En partie' : 'En ligne') : 'Hors ligne';
           
           let btn = '';
-          if (p.isOnline && p.status !== 'in_game') {
+          if (p.status !== 'in_game') {
             btn = `<button class="primary" style="padding:5px 10px; width:auto;" onclick="challenge('${escapeHTML(p.name)}')">Défier</button>`;
           }
           
@@ -561,12 +565,6 @@
 
     function challenge(targetName) {
       send('challenge', { targetName });
-      showNotification(`Défi envoyé à ${targetName}...`);
-      // Also open WhatsApp if desired:
-      // const text = `Je te défie sur Découvre-moi !`;
-      // window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank'); 
-      // The specs say "via son numero whatsapp" but we don't have target's phone in lobby directly. 
-      // A realtime notification is enough since they are online in the lobby.
     }
 
     let currentChallenge = null;
@@ -589,7 +587,7 @@
       const list = document.getElementById('my_data'); list.replaceChildren();
       for (const c of data.challenges || []) {
         const row = document.createElement('div'); row.className='list-item';
-        const label = document.createElement('span'); label.textContent=c.target===currentUser?'Défi de '+c.challenger:'Défi envoyé à '+c.target; row.append(label);
+        const label = document.createElement('span'); label.textContent=c.target===currentUser?'Défi de '+c.challenger:'Défi envoyé à '+c.target+' · En attente'; row.append(label);
         if(c.target===currentUser) {
           for(const [title,type] of [['Accepter','accept_challenge'],['Refuser','reject_challenge']]) {const b=document.createElement('button'); b.className='outline'; b.textContent=title; b.onclick=()=>send(type,{id:c.id}); row.append(b);}
         } list.append(row);
