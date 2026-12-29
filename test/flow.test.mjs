@@ -10,6 +10,8 @@ const password='StrictlyFictitiousTestOnly!123456';
 const bundle=await build({entryPoints:['src/worker.js'],bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
 const html=await readFile(join(root,'public/index.html'),'utf8');
 const activeQuestions=JSON.parse(await readFile(join(root,'src/couple-questions-real.json'),'utf8'));
+const deepQuestions=JSON.parse(await readFile(join(root,'src/couple-questions-deep.json'),'utf8'));
+const fullQuestions=[...activeQuestions,...deepQuestions];
 const workerSource=await readFile(join(root,'src/worker.js'),'utf8');
 const legacyStart=workerSource.indexOf('    if(!this.get("meta","couple_questions_v1"))');
 const legacyEnd=workerSource.indexOf('\n  }\n  get(kind,id)',legacyStart);
@@ -47,9 +49,9 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
     const home=await request('/');assert(home.ok);assert.match(await home.text(),/Découvre-moi/);
     const admin=await client();clients.push(admin);await login(admin,'Charles',password);
     const questionList=(await admin.next('admin_update')).questions;
-    assert.equal(questionList.length,300);
-    assert.equal(new Set(questionList.map(q=>q.theme)).size,15);
-    assert.equal(new Set(questionList.map(q=>q.question)).size,300);
+    assert.equal(questionList.length,380);
+    assert.equal(new Set(questionList.map(q=>q.theme)).size,16);
+    assert.equal(new Set(questionList.map(q=>q.question)).size,380);
     assert.ok(questionList.every(q=>q.context==='couple_etabli'));
     const creds={};
     for(const name of ['TestAlice','TestBob','TestIntrus']) {
@@ -142,8 +144,8 @@ test('legacy bank migration preserves custom questions, accounts and active game
    admin.send('play_turn_choose',{gameId:game.id,number:1});const oldQuestion=(await admin.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
    for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
    const updated=await client();clients.push(updated);await login(updated,'Charles',password);
-   const bank=(await updated.next('admin_update')).questions;assert.equal(bank.length,301);
-   assert.equal(bank.filter(q=>q.id>=30001).length,activeQuestions.length);
+   const bank=(await updated.next('admin_update')).questions;assert.equal(bank.length,381);
+   assert.equal(bank.filter(q=>q.id>=30001).length,fullQuestions.length);
    assert.ok(bank.some(q=>q.question===edited[0].question));
    assert.ok(!bank.some(q=>q.question===legacy[1].question));
    const saved=(await updated.next('user_data')).games[0];
@@ -153,7 +155,7 @@ test('legacy bank migration preserves custom questions, accounts and active game
    await updated.next('game_state',m=>m.state.phase==='validate');
    for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
    const final=await client();clients.push(final);await login(final,'Charles',password);
-   assert.equal((await final.next('admin_update')).questions.length,301);
+   assert.equal((await final.next('admin_update')).questions.length,381);
  } finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
 
@@ -350,12 +352,12 @@ test('practical question bank migration retains current game and customized ques
    const g=(await a.next('game_state')).state;a.send('play_turn_choose',{gameId:g.id,number:1});const question=(await a.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
    for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
    const renewed=await open();await login(renewed,'Charles',password);const bank=(await renewed.next('admin_update')).questions;
-   assert.equal(bank.length,301);assert.equal(bank.filter(q=>activeQuestions.some(x=>q.id===x.id&&q.question===x.question)).length,300);assert.ok(bank.some(q=>q.question===custom[0].question));assert.ok(!bank.some(q=>q.question===old[1].question));
+   assert.equal(bank.length,381);assert.equal(bank.filter(q=>activeQuestions.some(x=>q.id===x.id&&q.question===x.question)).length,300);assert.ok(bank.some(q=>q.question===custom[0].question));assert.ok(!bank.some(q=>q.question===old[1].question));
    const saved=(await renewed.next('user_data')).games[0];assert.deepEqual(saved.currentQuestion,question);
    const b2=await open();await login(b2,'TestV2',pin);b2.send('play_turn_answer',{gameId:g.id,answer:'Fictif'});await renewed.next('game_state',m=>m.state.phase==='validate');renewed.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});
    await b2.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='Y');
    b2.send('play_turn_choose',{gameId:g.id,number:1});const next=(await renewed.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='Y')).state.currentQuestion;assert.ok(next.id>=30001||next.question===custom[0].question);
-   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);const again=await open();await login(again,'Charles',password);assert.equal((await again.next('admin_update')).questions.length,301);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);const again=await open();await login(again,'Charles',password);assert.equal((await again.next('admin_update')).questions.length,381);
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });
 
@@ -501,4 +503,43 @@ test('gift button and opening progress render without revealing content early',a
  vm.runInContext("currentGame.surprise.taps=1;renderSurprise()",context);assert.equal(fields.get('surprise_open').dataset.taps,'1');
  vm.runInContext("Object.assign(currentGame.surprise,{taps:3,revealed:true,title:'Poème',text:'Un vers pour vous',personalized:true});renderSurprise()",context);
  assert.equal(fields.get('surprise_open').hidden,true);assert.equal(fields.get('surprise_reveal').hidden,false);assert.equal(fields.get('surprise_text').textContent,'Un vers pour vous');
+});
+
+test('80 new practical questions migrate without replacing active games; choose finance or intimacy and skip intimacy freely', {timeout:90000},async()=>{
+ const startV3=workerSource.indexOf('    if(!this.get("meta","couple_questions_deep_v3"))');
+ const endV3=workerSource.indexOf('\n  }\n  get(kind,id)',startV3);
+ assert.ok(startV3>0&&endV3>startV3);
+ const v2Source=workerSource.slice(0,startV3)+workerSource.slice(endV3);
+ const v2Build=await build({stdin:{contents:v2Source,resolveDir:join(root,'src'),sourcefile:'worker-v2-before-deep.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-deep-bank-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   assert.equal(deepQuestions.length,80);assert.equal(deepQuestions.filter(q=>q.theme==='Argent et responsabilités').length,40);
+   assert.equal(deepQuestions.filter(q=>q.theme==='Intimité et sexualité').length,40);
+   assert.equal(new Set(fullQuestions.map(q=>q.id)).size,380);assert.equal(new Set(fullQuestions.map(q=>q.question)).size,380);
+   assert.ok(deepQuestions.some(q=>q.question.includes('50/50')));assert.ok(deepQuestions.some(q=>q.question.includes('60 000 pour moi et 30 000 pour toi')));
+   proc=await start(dir,v2Build.outputFiles[0].text);
+   const a=await open();await login(a,'Charles',password);assert.equal((await a.next('admin_update')).questions.length,300);
+   a.send('admin_create_user',{name:'TestIntimite'});await a.next('admin_user_created');const pin=(await a.next('admin_password_show')).password;
+   const b=await open();await login(b,'TestIntimite',pin);
+   a.send('challenge',{targetName:'TestIntimite'});const ch=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:ch.id});const g=(await a.next('game_state')).state;
+   a.send('play_turn_choose',{gameId:g.id,number:1,theme:'Argent et responsabilités'});const original=(await b.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
+   assert.equal(original.theme,'Argent et responsabilités');
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
+   const ra=await open();await login(ra,'Charles',password);
+   const bank=(await ra.next('admin_update')).questions;
+   assert.equal(bank.length,380);assert.equal(bank.filter(q=>q.theme==='Argent et responsabilités').length,60);assert.equal(bank.filter(q=>q.theme==='Intimité et sexualité').length,40);
+   const saved=(await ra.next('user_data')).games[0];assert.deepEqual(saved.currentQuestion,original);
+   const rb=await open();await login(rb,'TestIntimite',pin);
+   rb.send('skip_intimate',{gameId:g.id});await rb.next('game_error');
+   rb.send('play_turn_answer',{gameId:g.id,answer:'Nous choisissons un budget partagé.'});await ra.next('game_state',m=>m.state.phase==='validate');
+   ra.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});await rb.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='Y');
+   rb.send('play_turn_choose',{gameId:g.id,number:1,theme:'Intimité et sexualité'});const q=(await ra.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='Y')).state;
+   assert.equal(q.currentQuestion.theme,'Intimité et sexualité');assert.ok(deepQuestions.some(x=>x.id===q.currentQuestion.id));
+   ra.send('skip_intimate',{gameId:g.id});const skipped=(await rb.next('game_state',m=>m.state.lastAction==='Question intime passée, sans pénalité.')).state;
+   assert.equal(skipped.turn,'X');assert.equal(skipped.currentQuestion,null);assert.deepEqual(skipped.jokers,q.jokers);assert.equal(skipped.surprise,null);
+   ra.send('play_turn_choose',{gameId:g.id,number:2,theme:'Argent et responsabilités'});const money=(await rb.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='X')).state.currentQuestion;
+   assert.equal(money.theme,'Argent et responsabilités');assert.notEqual(money.id,original.id);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);const again=await open();await login(again,'Charles',password);assert.equal((await again.next('admin_update')).questions.length,380);
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
 });

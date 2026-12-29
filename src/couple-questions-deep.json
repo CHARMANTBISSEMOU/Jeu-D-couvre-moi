@@ -1,0 +1,482 @@
+[
+  {
+    "id": 30301,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je gagne 200 000 FCFA par mois et toi 100 000 FCFA, et que nos dépenses communes sont de 90 000 FCFA, préfères-tu 45 000 chacun ou 60 000 pour moi et 30 000 pour toi ? Pourquoi ?"
+  },
+  {
+    "id": 30302,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nos revenus sont égaux et que notre loyer coûte 80 000 FCFA, est-ce qu'un partage de 40 000 FCFA chacun te semble juste ?"
+  },
+  {
+    "id": 30303,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si on sort manger et que l'addition est de 12 000 FCFA, préfères-tu que chacun paie 6 000 FCFA, que je paie tout ou qu'on alterne les sorties ?"
+  },
+  {
+    "id": 30304,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous est étudiant sans revenu et l'autre travaille, comment voudrais-tu qu'on répartisse les sorties et le transport ?"
+  },
+  {
+    "id": 30305,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si notre budget commun est de 150 000 FCFA par mois et que le revenu de l'un baisse de moitié, est-ce qu'on revoit les contributions ou les dépenses ?"
+  },
+  {
+    "id": 30306,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je prends en charge le loyer de 100 000 FCFA et toi les courses de 60 000 FCFA, est-ce une répartition acceptable pour toi ?"
+  },
+  {
+    "id": 30307,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous vivons ensemble et que tu fais davantage de tâches ménagères, est-ce que cela devrait compter dans notre partage financier ?"
+  },
+  {
+    "id": 30308,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si ton partenaire gagne trois fois ton salaire, est-ce qu'il devrait payer trois fois ta contribution aux dépenses communes, ou préfères-tu une autre règle ?"
+  },
+  {
+    "id": 30309,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous décidons du 50/50, est-ce que tu veux l'appliquer à toutes les dépenses, uniquement aux charges essentielles, ou aussi aux cadeaux et loisirs ?"
+  },
+  {
+    "id": 30310,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je t'invite dans un restaurant trop cher pour ton budget, est-ce normal que je paie la différence ou préfères-tu changer de restaurant ?"
+  },
+  {
+    "id": 30311,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous économisons 50 000 FCFA par mois pour un projet, combien voudrais-tu apporter et que faisons-nous si l'un ne peut pas contribuer un mois ?"
+  },
+  {
+    "id": 30312,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si notre caisse commune contient 120 000 FCFA et que tu souhaites en retirer 30 000 pour un achat personnel, comment devrions-nous décider ?"
+  },
+  {
+    "id": 30313,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si j'ai une dette de 250 000 FCFA datant d'avant notre relation, attends-tu que je la rembourse seul ou voudrais-tu qu'on en parle dans le budget commun ?"
+  },
+  {
+    "id": 30314,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si on emprunte ensemble 500 000 FCFA pour un projet qui échoue, comment répartirais-tu le remboursement ?"
+  },
+  {
+    "id": 30315,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous investissons 300 000 FCFA dans un projet : je donne 200 000 et toi 100 000, comment partager le bénéfice de 90 000 FCFA ?"
+  },
+  {
+    "id": 30316,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je finance un projet mais que tu y consacres autant de travail que moi, comment valoriserais-tu notre apport respectif ?"
+  },
+  {
+    "id": 30317,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si tu disposes de 10 000 FCFA et que je traverse une urgence qui nécessite 20 000, qu'aimerais-tu qu'on fasse sans te mettre en difficulté ?"
+  },
+  {
+    "id": 30318,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si un membre de ma famille me demande 50 000 FCFA alors que nous économisons pour un projet commun, comment voudrais-tu qu'on décide ?"
+  },
+  {
+    "id": 30319,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si tu aides ta famille chaque mois avec 30 000 FCFA, est-ce une dépense personnelle ou faut-il en tenir compte dans notre répartition commune ?"
+  },
+  {
+    "id": 30320,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si l'un gagne 120 000 FCFA et l'autre 300 000 FCFA, quel montant maximum accepterais-tu de consacrer à un rendez-vous mensuel ?"
+  },
+  {
+    "id": 30321,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je paie régulièrement ton transport, est-ce pour toi un cadeau, une responsabilité de couple ou une avance à rembourser ?"
+  },
+  {
+    "id": 30322,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je t'offre un téléphone de 150 000 FCFA, attends-tu que je puisse ensuite dire comment tu l'utilises, ou est-ce entièrement ton bien ?"
+  },
+  {
+    "id": 30323,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je te prête 25 000 FCFA, comment souhaites-tu qu'on distingue un prêt d'un cadeau pour éviter les malentendus ?"
+  },
+  {
+    "id": 30324,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si tu veux dépenser 40 000 FCFA pour ton plaisir personnel, préfères-tu m'en informer ou garder cette décision indépendante du budget commun ?"
+  },
+  {
+    "id": 30325,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous avons deux comptes personnels, quelle règle adopterais-tu pour protéger notre argent privé et organiser notre caisse commune ?"
+  },
+  {
+    "id": 30326,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si l'on se marie, préférerais-tu un compte commun intégral, des comptes séparés, ou un compte commun seulement pour les charges ?"
+  },
+  {
+    "id": 30327,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous voulons acheter un terrain à 2 000 000 FCFA et que nos contributions sont différentes, comment garantirais-tu que chacun connaît sa part ?"
+  },
+  {
+    "id": 30328,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous prévoyons un mariage avec un budget de 1 000 000 FCFA, est-ce que tu préférerais répartir le financement, réduire les coûts ou prendre plus de temps ?"
+  },
+  {
+    "id": 30329,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si tu reçois une prime de 100 000 FCFA, quelle part voudrais-tu garder, épargner, offrir à ta famille ou consacrer à notre couple ?"
+  },
+  {
+    "id": 30330,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je perds mon emploi et que tu dois assumer nos dépenses pendant trois mois, quel accord temporaire te semblerait juste ?"
+  },
+  {
+    "id": 30331,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous avons 200 000 FCFA d'épargne et une urgence médicale imprévue de 80 000, comment décider de la somme à utiliser ?"
+  },
+  {
+    "id": 30332,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si un mois nous dépassons de 25 000 FCFA notre budget de sorties, quel ajustement proposes-tu pour le mois suivant ?"
+  },
+  {
+    "id": 30333,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous veut faire un achat à crédit pour impressionner l'autre, quelle serait ta réaction ?"
+  },
+  {
+    "id": 30334,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si notre caisse de secours doit atteindre 300 000 FCFA, combien chacun devrait-il mettre de côté selon ses moyens ?"
+  },
+  {
+    "id": 30335,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous sommes en désaccord sur une dépense commune de 70 000 FCFA, est-ce qu'on attend un accord, qu'on partage la dépense ou qu'on renonce ?"
+  },
+  {
+    "id": 30336,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si je fais un cadeau à 20 000 FCFA et que tu en fais un à 2 000 FCFA, est-ce que le prix devrait influencer la valeur que nous leur accordons ?"
+  },
+  {
+    "id": 30337,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si tu gagnes plus que moi, est-ce important pour toi que je contribue quand même à une partie des dépenses ? Laquelle ?"
+  },
+  {
+    "id": 30338,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous gère la caisse commune, comment l'autre devrait-il être informé des dépenses sans se sentir surveillé ?"
+  },
+  {
+    "id": 30339,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous avons des enfants un jour, comment partagerais-tu les frais d'école, de santé et de garde en tenant compte du temps consacré par chacun ?"
+  },
+  {
+    "id": 30340,
+    "theme": "Argent et responsabilités",
+    "context": "couple_etabli",
+    "question": "Si nous nous séparions après avoir acheté ensemble un équipement de 200 000 FCFA, quelle règle te semblerait équitable pour le partager ?"
+  },
+  {
+    "id": 30341,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Pour toi, quelle place la sexualité occupe-t-elle dans une relation amoureuse ?"
+  },
+  {
+    "id": 30342,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui te fait te sentir désiré(e) par moi sans te sentir obligé(e) de faire quoi que ce soit ?"
+  },
+  {
+    "id": 30343,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Est-ce que tu arrives à me parler ouvertement de ton désir sexuel, ou y a-t-il quelque chose qui te freine ?"
+  },
+  {
+    "id": 30344,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Comment aimerais-tu que je te fasse comprendre que j'ai envie d'un moment intime ?"
+  },
+  {
+    "id": 30345,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si je n'ai pas envie d'un rapport sexuel alors que tu en as envie, comment voudrais-tu qu'on gère ce décalage ?"
+  },
+  {
+    "id": 30346,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si tu n'as pas envie d'un rapport sexuel, quelle réaction de ma part te ferait te sentir respecté(e) ?"
+  },
+  {
+    "id": 30347,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Quelle fréquence de moments intimes te semble souhaitable pour notre couple, sans que cela devienne une obligation ?"
+  },
+  {
+    "id": 30348,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si nous avons des rythmes de désir différents, comment trouver un équilibre qui nous convient à tous les deux ?"
+  },
+  {
+    "id": 30349,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Préférerais-tu que nous parlions de nos attentes sexuelles avant un moment intime ou à un moment calme en dehors de celui-ci ?"
+  },
+  {
+    "id": 30350,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Qu'est-ce qui est le plus important pour toi dans l'intimité : la confiance, la tendresse, l'attirance, le plaisir partagé ou autre chose ?"
+  },
+  {
+    "id": 30351,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Y a-t-il une limite dans notre vie intime que tu aimerais que je comprenne mieux ?"
+  },
+  {
+    "id": 30352,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Comment souhaites-tu qu'on se dise qu'un geste intime nous met mal à l'aise, même après avoir commencé ?"
+  },
+  {
+    "id": 30353,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous change d'avis pendant un moment intime, comment devrions-nous réagir ?"
+  },
+  {
+    "id": 30354,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Est-ce que tu te sens libre de dire non sans craindre que cela crée une dispute ou de la distance entre nous ?"
+  },
+  {
+    "id": 30355,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Quelle différence fais-tu entre aimer quelqu'un, ressentir du désir et être prêt(e) à avoir des rapports sexuels ?"
+  },
+  {
+    "id": 30356,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si tu préfères attendre avant d'avoir des rapports sexuels, comment aimerais-tu que nous en parlions et vivions cette attente ?"
+  },
+  {
+    "id": 30357,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Quelle importance accordes-tu aux baisers et aux câlins dans notre intimité, même sans rapport sexuel ?"
+  },
+  {
+    "id": 30358,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Comment aimerais-tu qu'on se retrouve après une longue absence pour recréer de la proximité, à notre rythme ?"
+  },
+  {
+    "id": 30359,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Est-ce que tu préfères que les moments intimes viennent spontanément ou qu'on prévoie du temps ensemble ?"
+  },
+  {
+    "id": 30360,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous traverse une période de stress ou de fatigue, comment préserver notre intimité sans ajouter de pression ?"
+  },
+  {
+    "id": 30361,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Quelle manière de te rassurer sur ton corps ou ton apparence serait bienvenue de ma part ?"
+  },
+  {
+    "id": 30362,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Comment pouvons-nous parler de ce qui nous plaît ou non dans l'intimité sans que l'autre se sente critiqué ?"
+  },
+  {
+    "id": 30363,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Est-ce que tu trouves important que chacun puisse prendre l'initiative d'un moment intime ?"
+  },
+  {
+    "id": 30364,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous ressent une baisse de désir pendant plusieurs semaines, comment voudrais-tu qu'on aborde le sujet ?"
+  },
+  {
+    "id": 30365,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si tu avais une inquiétude concernant ta santé sexuelle, de quelle manière souhaiterais-tu que je t'accompagne ?"
+  },
+  {
+    "id": 30366,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Quelle responsabilité chacun devrait-il prendre dans la contraception et la prévention des infections sexuellement transmissibles ?"
+  },
+  {
+    "id": 30367,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si nous ne sommes pas d'accord sur la contraception, comment prendre une décision sans pression sur l'autre ?"
+  },
+  {
+    "id": 30368,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Pour toi, une discussion sur le dépistage des infections sexuellement transmissibles est-elle un signe de confiance ou un sujet difficile ?"
+  },
+  {
+    "id": 30369,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si une grossesse non prévue survenait, comment souhaiterais-tu qu'on se soutienne et qu'on discute des décisions à prendre ?"
+  },
+  {
+    "id": 30370,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si tu ressens une douleur ou un inconfort pendant l'intimité, qu'attends-tu de ma réaction ?"
+  },
+  {
+    "id": 30371,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Quel degré de confidentialité souhaites-tu concernant notre vie sexuelle vis-à-vis de nos amis ou de notre famille ?"
+  },
+  {
+    "id": 30372,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Serais-tu à l'aise que nous parlions de notre intimité à une personne de confiance, et où placerais-tu la limite ?"
+  },
+  {
+    "id": 30373,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Comment vois-tu les messages romantiques ou intimes quand nous sommes loin l'un de l'autre, tout en respectant notre vie privée ?"
+  },
+  {
+    "id": 30374,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si l'un de nous ne souhaite pas partager de photos intimes, comment respecter cette décision sans insister ?"
+  },
+  {
+    "id": 30375,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Quels comportements considères-tu comme une trahison dans la sphère intime, et comment aimerais-tu définir ces limites ensemble ?"
+  },
+  {
+    "id": 30376,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si tes envies romantiques ou sexuelles évoluent avec le temps, comment voudrais-tu m'en parler ?"
+  },
+  {
+    "id": 30377,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Que pouvons-nous faire pour que chacun se sente écouté et considéré dans notre vie intime, sans comparer notre couple aux autres ?"
+  },
+  {
+    "id": 30378,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Pour toi, qu'est-ce qui peut rendre une discussion sur le sexe naturelle plutôt que gênante ?"
+  },
+  {
+    "id": 30379,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Si nous avons un désaccord au sujet de notre vie sexuelle, qu'est-ce qui t'aiderait à en discuter sereinement ?"
+  },
+  {
+    "id": 30380,
+    "theme": "Intimité et sexualité",
+    "context": "couple_etabli",
+    "question": "Qu'aimerais-tu que nous retenions ensemble comme règle essentielle pour une intimité épanouie et librement choisie ?"
+  }
+]

@@ -793,6 +793,26 @@
           html = `
             <h3>À vous de jouer !</h3>
             <p>Choisissez un numéro (cette action débloquera une question mystère) :</p>
+            <label for="game_theme">Thème (facultatif)</label>
+            <select id="game_theme" style="width:100%;padding:12px;margin:8px 0;border-radius:8px;">
+              <option value="">Tous les thèmes (au hasard)</option>
+              <option value="Nos souvenirs">Nos souvenirs</option>
+              <option value="Amour et attentions">Amour et attentions</option>
+              <option value="Communication">Communication</option>
+              <option value="Désaccords et réconciliation">Désaccords et réconciliation</option>
+              <option value="Confiance et fidélité">Confiance et fidélité</option>
+              <option value="Émotions et soutien">Émotions et soutien</option>
+              <option value="Tendresse et limites">Tendresse et limites</option>
+              <option value="Vie quotidienne">Vie quotidienne</option>
+              <option value="Études, travail et projets">Études, travail et projets</option>
+              <option value="Argent et responsabilités">Argent et responsabilités</option>
+              <option value="Famille et entourage">Famille et entourage</option>
+              <option value="Foyer et engagement">Foyer et engagement</option>
+              <option value="Loisirs et complicité">Loisirs et complicité</option>
+              <option value="Vie personnelle et liberté">Vie personnelle et liberté</option>
+              <option value="Que ferions-nous si…">Que ferions-nous si…</option>
+              <option value="Intimité et sexualité">Intimité et sexualité</option>
+            </select>
             <input type="number" id="game_number" min="1" max="1000" placeholder="Entrez un numéro">
             <button onclick="playChoose()">Valider le choix</button>
           `;
@@ -812,6 +832,7 @@
               <strong>${escapeHTML(g.currentQuestion.question)}</strong>
             </div>
             ${g.validationFeedback ? `<p style="color:var(--warning)">${escapeHTML(g.validationFeedback)}</p>` : ''}
+            ${g.currentQuestion.theme==='Intimité et sexualité'?'<p><small>Vous pouvez passer librement cette question, sans utiliser de joker.</small></p><button class="outline" onclick="skipIntimate()">Passer cette question</button>':''}
             <p>Répondez à la question :</p>
             <textarea id="game_answer" rows="4" placeholder="Votre réponse..."></textarea>
             <button onclick="playAnswer()">Envoyer la réponse</button>
@@ -827,6 +848,7 @@
             <div style="padding: 15px; background: #333; border-radius: 8px; margin-bottom:15px;">
               <strong>${escapeHTML(g.currentQuestion.question)}</strong>
             </div>
+            ${g.currentQuestion.theme==='Intimité et sexualité'?'<button class="outline" onclick="skipIntimate()">Passer cette question (sans joker)</button>':''}
             <p>⏳ En attente de la réponse de ${escapeHTML(opponent)}...</p>
           `;
         }
@@ -878,7 +900,7 @@
     function playChoose() {
       const num = document.getElementById('game_number').value;
       if (!num) return;
-      send('play_turn_choose', { gameId: currentGame.id, number: num });
+      send('play_turn_choose', { gameId: currentGame.id, number: num, theme: document.getElementById('game_theme')?.value||'' });
     }
     
     function playAnswer() {
@@ -893,6 +915,7 @@
       const feedbackText=document.getElementById('game_feedback')?.value.trim()||'';
       stopTyping();send('play_turn_validate', { gameId: currentGame.id, action, score, feedbackText });
     }
+    function skipIntimate(){if(currentGame){stopTyping();send('skip_intimate',{gameId:currentGame.id});}}
     function playJoker(jokerType){
       const label=jokerType==='miroir'?'Retourner la question à votre partenaire ?':'Passer cette question ?';
       if(confirm(label+" Ce joker ne peut être utilisé qu’une fois par partie."))send('play_turn_joker',{gameId:currentGame.id,jokerType});
