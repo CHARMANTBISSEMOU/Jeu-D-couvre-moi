@@ -635,13 +635,14 @@ export class GameHub extends DurableObject {
     const side=name===g.playerX?"X":"Y";
     if(type==="finish_request"&&g.phase!=="finish"){
       if(d.share!==true||!this.enoughRatings(this.finalRatings(g))){this.finishGame(g,false);return;}
-      g.finishPreviousPhase=g.phase;g.phase="finish";g.finishBy=side;g.finishAnalysis=d.analysis===true;
+      g.finishPreviousPhase=g.phase;g.phase="finish";g.finishId=random();g.finishBy=side;g.finishAnalysis=d.analysis===true;
       this.state(g);this.notify(g.playerX===name?g.playerY:g.playerX,"Bilan de la partie","Votre partenaire propose de terminer la partie.");return;
     }
     if(g.phase==="finish"){
+      if(["finish_accept","finish_private","finish_cancel"].includes(type)&&d.finishId!==g.finishId)return this.err(ws,"Ce bilan a changé. Actualisez la partie.","game_error");
       if(type==="finish_accept"&&g.finishBy!==side){this.finishGame(g,true,d.analysis===true);return;}
       if(type==="finish_private"||type==="leave_game"){this.finishGame(g,false);return;}
-      if(type==="finish_cancel"){g.phase=g.finishPreviousPhase||"choose";delete g.finishPreviousPhase;delete g.finishBy;delete g.finishAnalysis;this.state(g);return;}
+      if(type==="finish_cancel"){g.phase=g.finishPreviousPhase||"choose";delete g.finishPreviousPhase;delete g.finishBy;delete g.finishAnalysis;delete g.finishId;this.state(g);return;}
       return this.err(ws,"Le bilan est en attente. Reprenez le jeu ou terminez la partie.","game_error");
     }
     if(type==="reveal_surprise"||type==="dismiss_surprise"){

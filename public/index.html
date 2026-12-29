@@ -405,7 +405,7 @@
     function setSyncStatus(label){const status=document.getElementById('game_sync_status');if(status.textContent!==label)status.textContent=label;}
     function clearSync(){if(syncPending)clearTimeout(syncPending.timer);syncPending=null;}
     function gameBoardKey(g){
-      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment,g.themeBonus?.id,g.finishBy]):'';
+      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment,g.themeBonus?.id,g.finishBy,g.finishId]):'';
     }
     function applyGameState(g,open=true){
       currentResultId=null;
@@ -1007,7 +1007,7 @@
     function requestFinish(){
       if(currentGame&&confirm("Terminer cette partie ? Si vous êtes tous les deux d’accord et avez donné au moins 3 évaluations chacun, un taux d’entente commun arrondi sera affiché, sans révéler vos notes individuelles. Si l’IA est autorisée par vous deux, le Sage analysera aussi les thèmes et jusqu’aux cinq derniers échanges pour rédiger son commentaire."))send('finish_request',{gameId:currentGame.id,share:true,analysis:true});
     }
-    function finishAction(type){if(currentGame)send(type,{gameId:currentGame.id,...(type==='finish_accept'?{analysis:true}:{})});}
+    function finishAction(type){if(currentGame)send(type,{gameId:currentGame.id,finishId:currentGame.finishId,...(type==='finish_accept'?{analysis:true}:{})});}
     function showResult(r){
       if(!r)return;
       stopTyping(false);clearSync();currentGame=null;currentResultId=r.id;sendPresence();

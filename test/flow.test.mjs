@@ -615,11 +615,13 @@ test('final relationship rate is rounded, mutually approved, annotated, persiste
       await a.next('sage_update');await b.next('sage_update');
    }
    a.send('finish_request',{gameId:g.id,share:true,analysis:true});const pending=(await b.next('game_state',m=>m.state.phase==='finish')).state;assert.equal(pending.finishBy,'X');assert.equal(pending.rate,undefined);
-   a.send('finish_accept',{gameId:g.id,analysis:true});await a.next('game_error');
-   intrus.send('finish_accept',{gameId:g.id,analysis:true});await intrus.next('game_error');
-   b.send('finish_cancel',{gameId:g.id});await a.next('game_state',m=>m.state.phase==='choose'&&!m.state.finishBy);
-   a.send('finish_request',{gameId:g.id,share:true,analysis:true});await b.next('game_state',m=>m.state.phase==='finish');
-   b.send('finish_accept',{gameId:g.id,analysis:true});
+   a.send('finish_accept',{gameId:g.id,finishId:pending.finishId,analysis:true});await a.next('game_error');
+   intrus.send('finish_accept',{gameId:g.id,finishId:pending.finishId,analysis:true});await intrus.next('game_error');
+   b.send('finish_cancel',{gameId:g.id,finishId:pending.finishId});
+   b.send('sync_game',{gameId:g.id,requestId:321});const resumed=(await b.next('game_sync',m=>m.requestId===321)).state;assert.equal(resumed.phase,'choose');assert.equal(resumed.finishBy,undefined);
+   a.send('finish_request',{gameId:g.id,share:true,analysis:true});const confirmed=(await b.next('game_state',m=>m.state.phase==='finish'&&m.state.finishId!==pending.finishId)).state;
+   b.send('finish_accept',{gameId:g.id,finishId:pending.finishId,analysis:true});await b.next('game_error');
+   b.send('finish_accept',{gameId:g.id,finishId:confirmed.finishId,analysis:true});
    const result=(await a.next('game_finished')).result;assert.deepEqual((await b.next('game_finished')).result,result);assert.equal(result.rate,75);assert.equal(result.validated,6);assert.equal(result.analysisPending,true);assert.equal(result.evaluations,undefined);assert.equal(result.notes,undefined);
    const updated=(await a.next('game_result_update')).result;assert.equal(updated.personalized,true);assert.match(updated.comment,/temps ensemble/);assert.match(updated.comment,/Conseil concret/);assert.equal(updated.rate,75);assert.equal(updated.analysisPending,false);
    intrus.send('sync_game',{gameId:g.id,requestId:123});assert.equal((await intrus.next('game_sync',m=>m.requestId===123)).result,undefined);
