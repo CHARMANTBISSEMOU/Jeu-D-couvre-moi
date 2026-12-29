@@ -283,7 +283,7 @@ test('mirror, dodge, private rating and player feedback persist and enforce part
 
 test('Vieux Sage: both updated consents, exact score and roles used privately, personalized commentary delivered', {timeout:90000},async()=>{
  const source=workerSource.replace('sageProvider(){return this.env.AI?', 'sageProvider(){return true?')
-    .replace('await this.env.AI.run(', 'await (async (model,input)=>{const data=JSON.parse(input.messages[1].content);if(!data.question||data.personneQuiInterrogeEtEvalue!=="TestSage"||data.personneQuiRepond!=="Charles"||data.noteSur5!==1||data.commentaireEvaluateur!=="Je pensais que la confiance était plus importante."||data.reponse!=="Réponse fictive différente")throw Error("unexpected payload");return {response:"Le besoin de confiance mérite une discussion plus précise. Que pensez-vous de cela ?"};})(');
+    .replace('await this.env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages,max_tokens:180,chat_template_kwargs:{enable_thinking:false}});', 'await (async (model,input)=>{const data=JSON.parse(input.messages[1].content);if(!data.question||data.personneQuiInterrogeEtEvalue!=="TestSage"||data.personneQuiRepond!=="Charles"||data.noteSur5!==1||data.commentaireEvaluateur!=="Je pensais que la confiance était plus importante."||data.reponse!=="Réponse fictive différente")throw Error("unexpected payload");return {response:"Le besoin de confiance mérite une discussion plus précise. Que pensez-vous de cela ?"};})("test",{messages});');
  const built=await build({stdin:{contents:source,resolveDir:join(root,'src'),sourcefile:'worker-stub-ai.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
  const dir=await mkdtemp(join(tmpdir(),'decouvre-sage-'));let proc,clients=[];
  async function open(){const c=await client();clients.push(c);return c;}
@@ -295,12 +295,13 @@ test('Vieux Sage: both updated consents, exact score and roles used privately, p
    a.send('challenge',{targetName:'TestSage'});const c=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:c.id});
    const g=(await a.next('game_state')).state;await b.next('game_state');assert.equal(g.sageProvider,'Cloudflare');
    a.send('sage_consent',{gameId:g.id,enabled:true});await a.next('game_error');
-   a.send('sage_consent',{gameId:g.id,enabled:true,version:2});await a.next('sage_preferences');await b.next('sage_preferences');
+   a.send('sage_consent',{gameId:g.id,enabled:true,version:2});await a.next('game_error');
+   a.send('sage_consent',{gameId:g.id,enabled:true,version:3});await a.next('sage_preferences');await b.next('sage_preferences');
    a.send('play_turn_choose',{gameId:g.id,number:1});await b.next('game_state',m=>m.state.phase==='answer');
    b.send('play_turn_answer',{gameId:g.id,answer:'Exemple fictif'});await a.next('game_state',m=>m.state.phase==='validate');
    a.send('play_turn_validate',{gameId:g.id,action:'valid',score:5});
    const without=(await a.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='Y')).state;assert.equal(without.sagePending,false);assert.equal(without.lastAIComment,null);
-   b.send('sage_consent',{gameId:g.id,enabled:true,version:2});await b.next('sage_preferences',m=>m.consent.X&&m.consent.Y);
+   b.send('sage_consent',{gameId:g.id,enabled:true,version:3});await b.next('sage_preferences',m=>m.consent.X&&m.consent.Y);
    b.send('play_turn_choose',{gameId:g.id,number:1});await a.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='Y');
    a.send('play_turn_answer',{gameId:g.id,answer:'Réponse fictive différente'});await b.next('game_state',m=>m.state.currentAnswer==='Réponse fictive différente');
    b.send('play_turn_validate',{gameId:g.id,action:'valid',score:1,feedbackText:'Je pensais que la confiance était plus importante.'});
@@ -432,10 +433,72 @@ test('three validated turns unlock a shared hidden surprise; reveal, skip, persi
    }
    const sealed=last.surprise;assert.ok(sealed.id);assert.equal(sealed.revealed,false);assert.equal(sealed.cardIndex,undefined);assert.equal(sealed.text,undefined);
    admin.send('reveal_surprise',{gameId:g.id,surpriseId:sealed.id});await admin.next('game_error');
-   a.send('reveal_surprise',{gameId:g.id,surpriseId:sealed.id});const revealed=(await b.next('game_state',m=>m.state.surprise?.revealed)).state;
+   assert.ok(sealed.target>=1&&sealed.target<=5);
+   for(let i=0;i<sealed.target;i++){
+     a.send('reveal_surprise',{gameId:g.id,surpriseId:sealed.id,tap:i});
+     const progress=(await b.next('game_state',m=>m.state.surprise?.taps===i+1)).state;
+     assert.equal(progress.surprise.revealed,i===sealed.target-1);
+     if(i<sealed.target-1)assert.equal(progress.surprise.text,undefined);
+   }
+   const revealed=(await a.next('game_state',m=>m.state.surprise?.revealed)).state;
    assert.equal(revealed.turn,last.turn);assert.equal(revealed.phase,'choose');assert.ok(revealed.surprise.title&&revealed.surprise.text);
    for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
    const resumed=await open();await login(resumed,'TestSurpriseA',pins[0]);const saved=(await resumed.next('user_data')).games[0];assert.deepEqual(saved.surprise,revealed.surprise);
    resumed.send('dismiss_surprise',{gameId:g.id,surpriseId:sealed.id});const cleared=(await resumed.next('game_state',m=>m.state.surprise===null)).state;assert.equal(cleared.turn,last.turn);assert.equal(cleared.phase,'choose');
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('personalized gift uses three validated exchanges, conceals content until last tap, and requires renewed consent', {timeout:90000},async()=>{
+ const source=workerSource.replace('sageProvider(){return this.env.AI?', 'sageProvider(){return true?')
+ .replaceAll('await this.env.AI.run(', 'await (async (model,input)=>{const d=JSON.parse(input.messages[1].content);if(d.echanges){if(d.echanges.length!==3||d.echanges.some(x=>x.noteSur5!==undefined||x.round!==undefined)||!d.echanges[0].reponse.includes("mangues")||!d.echanges[1].reponse.includes("danse")||!d.echanges[0].observationSage)throw Error("missing gift context");return {response:"TestCadeau et Charles, vos mangues partagées et votre danse donnent des couleurs à votre histoire. Charles prépare une petite assiette et TestCadeau choisit une chanson pour un rendez-vous joyeux, si vous en avez tous les deux envie."};}return {response:"Charles et TestCadeau, prenez soin des moments simples. Conseil concret : choisissez ensemble une petite activité."};})(');
+ const built=await build({stdin:{contents:source,resolveDir:join(root,'src'),sourcefile:'worker-gift-stub.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-gift-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   proc=await start(dir,built.outputFiles[0].text);
+   const a=await open();await login(a,'Charles',password);
+   a.send('admin_create_user',{name:'TestCadeau'});await a.next('admin_user_created');const pin=(await a.next('admin_password_show')).password;
+   const b=await open();await login(b,'TestCadeau',pin);
+   a.send('challenge',{targetName:'TestCadeau'});const ch=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:ch.id});
+   const g=(await a.next('game_state')).state;await b.next('game_state');
+   a.send('sage_consent',{gameId:g.id,enabled:true,version:2});await a.next('game_error');
+   a.send('sage_consent',{gameId:g.id,enabled:true,version:3});await a.next('sage_preferences');
+   b.send('sage_consent',{gameId:g.id,enabled:true,version:3});await b.next('sage_preferences',m=>m.consent.X&&m.consent.Y);
+   const answers=['Manger des mangues ensemble','Faire une danse ensemble','Écouter une chanson ensemble'];let last;
+   for(let i=0;i<3;i++){
+     const [q,r]=i%2?[b,a]:[a,b],turn=i%2?'Y':'X',next=i%2?'X':'Y';
+     q.send('play_turn_choose',{gameId:g.id,number:i+1});await r.next('game_state',m=>m.state.phase==='answer'&&m.state.turn===turn);
+     r.send('play_turn_answer',{gameId:g.id,answer:answers[i]});await q.next('game_state',m=>m.state.phase==='validate'&&m.state.turn===turn);
+     q.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});
+     last=(await r.next('game_state',m=>m.state.phase==='choose'&&m.state.turn===next&&m.state.sagePending)).state;
+     assert.equal(last.giftRecent,undefined);
+     await a.next('sage_update');await b.next('sage_update');
+   }
+   const sealed=last.surprise;assert.ok(sealed.id);assert.equal(sealed.text,undefined);assert.equal(sealed.content,undefined);
+   for(let i=0;i<sealed.target;i++){
+     a.send('reveal_surprise',{gameId:g.id,surpriseId:sealed.id,tap:i});
+     const progress=(await b.next('game_state',m=>m.state.surprise?.taps===i+1)).state;
+     if(i<sealed.target-1)assert.equal(progress.surprise.text,undefined);
+   }
+   const final=(await a.next('game_state',m=>m.state.surprise?.revealed&&!m.state.surprise.pending)).state;
+   assert.equal(final.surprise.personalized,true);
+   assert.match(final.surprise.text,/mangues.*danse/);assert.equal(final.turn,last.turn);
+   assert.equal(final.giftRecent,undefined);assert.equal(final.surprise.content,undefined);
+   b.send('sync_game',{gameId:g.id,requestId:77});const snapshot=(await b.next('game_sync',m=>m.requestId===77)).state;
+   assert.deepEqual(snapshot.surprise,final.surprise);assert.equal(snapshot.giftRecent,undefined);
+   b.send('sage_consent',{gameId:g.id,enabled:false});await a.next('sage_preferences',m=>!m.consent.Y);
+   assert.equal((await a.next('game_state',m=>!m.state.sageConsent.Y)).state.giftRecent,undefined);
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('gift button and opening progress render without revealing content early',async()=>{
+ const vm=await import('node:vm');const fields=new Map(),events=[];
+ const document={getElementById:id=>{if(!fields.has(id))fields.set(id,{dataset:{}});return fields.get(id);}};
+ const context=vm.createContext({document,currentGame:{id:'g',surprise:{id:'s',target:3,taps:0,revealed:false}},send:(type,data)=>events.push({type,...data})});
+ vm.runInContext(html.slice(html.indexOf('    function renderSurprise()'),html.indexOf('    function renderSage()')),context);
+ vm.runInContext("renderSurprise();surpriseAction('reveal_surprise')",context);
+ assert.equal(fields.get('surprise_open').hidden,false);assert.equal(fields.get('surprise_reveal').hidden,true);assert.equal(events[0].tap,0);
+ vm.runInContext("currentGame.surprise.taps=1;renderSurprise()",context);assert.equal(fields.get('surprise_open').dataset.taps,'1');
+ vm.runInContext("Object.assign(currentGame.surprise,{taps:3,revealed:true,title:'Poème',text:'Un vers pour vous',personalized:true});renderSurprise()",context);
+ assert.equal(fields.get('surprise_open').hidden,true);assert.equal(fields.get('surprise_reveal').hidden,false);assert.equal(fields.get('surprise_text').textContent,'Un vers pour vous');
 });

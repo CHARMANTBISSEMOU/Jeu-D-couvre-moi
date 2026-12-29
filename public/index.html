@@ -107,11 +107,23 @@
     .nav-actions button {flex:1 1 130px;width:auto;margin:0;padding:12px 10px;min-height:44px;}
     @media(max-width:360px){.container{padding:12px;}.nav-actions button{flex-basis:120px;}}
     
-    .surprise-card {background:linear-gradient(135deg,#362044,#241a36);border:1px solid #aa7ed4;padding:15px;}
-    .surprise-card h3 {color:#f3d5ff;font-size:1rem;margin:0 0 8px;}
-    .surprise-card p {color:#f2e4ff;margin:0 0 10px;white-space:pre-wrap;}
+    .surprise-card {position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#542c63 0%,#24182f 65%);border:1px solid #9e6fc1;padding:18px;text-align:center;}
+    .surprise-card h3 {color:#ffe5b8;font-size:1.1rem;margin:0 0 8px;}
+    .surprise-card p {color:#f2e4ff;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;}
     .surprise-card .flex-row button {padding:10px;margin:0;font-size:.85rem;}
     .surprise-card[hidden],.surprise-card [hidden] {display:none !important;}
+    .gift-image {position:relative;display:block;width:132px;height:126px;margin:6px auto 10px;padding:0;border:0;background:#0000;touch-action:manipulation;filter:drop-shadow(0 7px 12px #0009);}
+    .gift-image svg {width:100%;height:100%;overflow:visible;animation:giftWiggle 2.4s ease-in-out infinite;transform-origin:50% 80%;}
+    .gift-image:active svg{animation:none;transform:scale(.87) rotate(-7deg);}
+    .gift-image[data-taps="1"] svg,.gift-image[data-taps="3"] svg{animation-duration:1.4s;}
+    .gift-image[data-taps="2"] svg,.gift-image[data-taps="4"] svg{animation-duration:1s;}
+    @keyframes giftWiggle {0%,70%,100%{transform:rotate(0) translateY(0)} 78%{transform:rotate(-7deg) translateY(-4px)} 88%{transform:rotate(6deg) translateY(-2px)}}
+    .gift-prompt{font-size:.85rem;color:#dcc5ec!important;}
+    .gift-reveal {background:linear-gradient(150deg,#fff3d9,#f8e0bc);color:#402640;border-radius:10px;padding:15px 14px;margin:12px 0;box-shadow:0 7px 22px #170b2599;animation:giftReveal .4s ease-out;text-align:left;}
+    .gift-reveal p{color:#402640;margin:0;font-family:Georgia,serif;font-size:1.06rem;line-height:1.6;}
+    .gift-reveal .gift-kind{font:600 .7rem system-ui,sans-serif;color:#81544d;text-transform:uppercase;letter-spacing:.12em;margin-bottom:7px;}
+    @keyframes giftReveal{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    @media(prefers-reduced-motion:reduce){.gift-image svg,.gift-reveal{animation:none}}
     .partner-presence {display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text-muted);margin:0 0 14px;}
     .partner-dot {width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#777;}
     .partner-presence[data-state="online"],.partner-presence[data-state="typing"] {color:#92e6a5;}
@@ -295,17 +307,29 @@
         <p id="sage_comment" role="status" aria-live="polite"></p>
         <p id="sage_status" class="sage-status"></p>
         <details id="sage_privacy"><summary>Analyse IA et confidentialité</summary>
-          <p>Avec l’accord des deux joueurs, le fournisseur affiché reçoit leurs noms de jeu, la question, la réponse, la note exacte sur 5 et le commentaire facultatif, afin de mieux interpréter l’échange. Le commentaire IA est visible par vous deux : il peut refléter la satisfaction ou la déception, mais ne doit pas dévoiler la note exacte. Vous pouvez continuer sans IA.</p>
+          <p>Avec l’accord des deux joueurs, le fournisseur affiché reçoit leurs noms de jeu, la question, la réponse, la note exacte sur 5 et le commentaire facultatif, afin de mieux interpréter l’échange. Pour les cadeaux, jusqu’aux cinq derniers échanges validés après votre accord (questions, réponses, commentaires et observations du Sage, sans les notes exactes) peuvent également être traités. Le commentaire IA et le cadeau sont visibles par vous deux : il peut refléter la satisfaction ou la déception, mais ne doit pas dévoiler la note exacte. Vous pouvez continuer sans IA.</p>
         </details>
         <button class="outline sage-consent" id="sage_consent_button" onclick="toggleSage()">Autoriser l’analyse personnalisée</button>
       </section>
       <section class="card surprise-card" id="surprise_card" hidden aria-label="Surprise de couple">
-        <h3 id="surprise_title">🎁 Une surprise vous attend</h3>
-        <p id="surprise_text">Un petit moment de complicité, facultatif.</p>
-        <div class="flex-row">
-          <button id="surprise_open" onclick="surpriseAction('reveal_surprise')">Ouvrir</button>
-          <button class="outline" id="surprise_skip" onclick="surpriseAction('dismiss_surprise')">Passer</button>
+        <h3 id="surprise_title">Un cadeau pour vous deux</h3>
+        <button class="gift-image" id="surprise_open" aria-label="Tapoter le cadeau mystère" onclick="surpriseAction('reveal_surprise')">
+          <svg viewBox="0 0 140 130" role="img" aria-hidden="true">
+            <defs><linearGradient id="gift-box" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f77796"/><stop offset="1" stop-color="#a42864"/></linearGradient><linearGradient id="gift-lid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff97a9"/><stop offset="1" stop-color="#e34d7c"/></linearGradient><linearGradient id="gift-ribbon" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e4a64d"/><stop offset=".5" stop-color="#ffe6a5"/><stop offset="1" stop-color="#c78a38"/></linearGradient></defs>
+            <path d="M70 39C43 37 25 24 32 13C41 -1 62 17 70 39M70 39C97 37 115 24 108 13C99 -1 78 17 70 39" fill="none" stroke="url(#gift-ribbon)" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M24 49h92v66q0 8-8 8H32q-8 0-8-8z" fill="url(#gift-box)" stroke="#7c235b" stroke-width="2"/>
+            <rect x="61" y="49" width="18" height="74" fill="url(#gift-ribbon)"/>
+            <rect x="15" y="36" width="110" height="26" rx="6" fill="url(#gift-lid)" stroke="#b23768" stroke-width="2"/>
+            <rect x="60" y="36" width="20" height="26" fill="url(#gift-ribbon)"/>
+            <path d="M9 77l4 7 8 4-8 3-4 8-3-8-8-3 8-4zm123-49 3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#ffdfa0"/>
+          </svg>
+        </button>
+        <p id="surprise_hint" class="gift-prompt" role="status" aria-live="polite">Tapotez le cadeau pour le déballer.</p>
+        <div class="gift-reveal" id="surprise_reveal" hidden>
+          <div class="gift-kind" id="surprise_kind">Le Vieux Sage</div>
+          <p id="surprise_text"></p>
         </div>
+        <button class="outline" id="surprise_skip" onclick="surpriseAction('dismiss_surprise')">Passer</button>
       </section>
       <div class="card" id="player_comment_card" style="display:none">
         <h3>Commentaire du partenaire</h3><p id="player_comment_text"></p>
@@ -876,13 +900,18 @@
     function renderSurprise(){
       const card=document.getElementById('surprise_card'),s=currentGame?.surprise;
       card.hidden=!s;if(!s)return;
-      document.getElementById('surprise_title').textContent=s.revealed?'🎁 '+s.title:'🎁 Une surprise vous attend';
-      document.getElementById('surprise_text').textContent=s.revealed?s.text:'Un petit moment de complicité, facultatif.';
-      document.getElementById('surprise_open').hidden=Boolean(s.revealed);
-      document.getElementById('surprise_skip').textContent=s.revealed?'Continuer le jeu':'Passer';
+      const title=document.getElementById('surprise_title'),gift=document.getElementById('surprise_open'),hint=document.getElementById('surprise_hint'),reveal=document.getElementById('surprise_reveal');
+      title.textContent=s.revealed?(s.title||'Votre cadeau se prépare…'):'Un cadeau pour vous deux';
+      gift.hidden=Boolean(s.revealed);gift.dataset.taps=String(s.taps||0);
+      hint.hidden=Boolean(s.revealed&&!s.pending);
+      hint.textContent=s.pending?'Le Sage prépare votre cadeau…':s.taps?'Encore un peu… ✦':'Tapotez le cadeau pour le déballer.';
+      reveal.hidden=!s.revealed||Boolean(s.pending);
+      document.getElementById('surprise_kind').textContent=s.personalized?'Imaginé à partir de vos échanges':'Une idée de complicité';
+      document.getElementById('surprise_text').textContent=s.text||'';
+      document.getElementById('surprise_skip').textContent=s.revealed&&!s.pending?'Continuer le jeu':'Passer';
     }
     function surpriseAction(type){
-      const s=currentGame?.surprise;if(s)send(type,{gameId:currentGame.id,surpriseId:s.id});
+      const s=currentGame?.surprise;if(s)send(type,{gameId:currentGame.id,surpriseId:s.id,tap:s.taps||0});
     }
     function renderSage(){
       if(!currentGame)return;
@@ -903,8 +932,8 @@
     function toggleSage(){
       const side=currentUser===currentGame.playerX?'X':'Y';
       const enabled=!currentGame.sageConsent?.[side];
-      if(enabled&&!confirm("Autorisez-vous "+currentGame.sageProvider+" à traiter vos noms de jeu, questions, réponses, notes exactes sur 5 et commentaires pour personnaliser le Vieux Sage ? Sa réponse partagée peut refléter votre ressenti sans afficher la note exacte."))return;
-      send('sage_consent',{gameId:currentGame.id,enabled,version:2});
+      if(enabled&&!confirm("Autorisez-vous "+currentGame.sageProvider+" à traiter vos noms de jeu, questions, réponses, notes exactes sur 5 et commentaires pour personnaliser le Vieux Sage, ainsi que jusqu’aux cinq derniers échanges validés après accord (sans les notes exactes) pour créer vos cadeaux ? Les contenus partagés peuvent refléter votre ressenti sans afficher la note exacte."))return;
+      send('sage_consent',{gameId:currentGame.id,enabled,version:3});
     }
 
     function leaveGame() {
