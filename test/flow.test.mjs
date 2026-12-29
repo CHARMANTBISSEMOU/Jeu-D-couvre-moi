@@ -99,16 +99,19 @@ test('real local Worker: login, private files, multiplayer, unauthorized actions
     await bob.next('game_state',m=>m.state.phase==='answer');
     bob.send('play_turn_answer',{gameId:game.id,answer:'Réponse fictive détaillée'});
     await alice.next('game_state',m=>m.state.currentAnswer==='Réponse fictive détaillée');
-    alice.send('play_turn_validate',{gameId:game.id,action:'valid',score:4});
+    alice.send('play_turn_validate',{gameId:game.id,action:'valid',score:4,shareRating:true});
     const turn=(await bob.next('game_state',m=>m.state.phase==='choose')).state;
-    assert.equal(turn.turn,'Y');assert.deepEqual(turn.usedQuestionIds,[question.id]);
+    assert.equal(turn.turn,'Y');assert.deepEqual(turn.usedQuestionIds,[question.id]);assert.equal(turn.receivedRating,4);assert.equal(turn.lastSharedRating,undefined);
+    const evaluator=(await alice.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='Y')).state;
+    assert.equal(evaluator.receivedRating,null);assert.equal(evaluator.lastSharedRating,undefined);
+    intrus.send('sync_game',{gameId:game.id,requestId:12});assert.equal((await intrus.next('game_sync',m=>m.requestId===12)).state,null);
     assert.equal(question.context,'couple_etabli');
     assert.ok(question.theme);
     for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
     const re=await client();clients.push(re);await login(re,'TestBob',creds.TestBob);
-    const resumed=await re.next('user_data');assert.equal(resumed.games[0].id,game.id);assert.equal(resumed.games[0].turn,'Y');
+    const resumed=await re.next('user_data');assert.equal(resumed.games[0].id,game.id);assert.equal(resumed.games[0].turn,'Y');assert.equal(resumed.games[0].receivedRating,4);
     re.send('play_turn_choose',{gameId:game.id,number:3});
-    const second=(await re.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
+    const nextRound=(await re.next('game_state',m=>m.state.phase==='answer')).state;assert.equal(nextRound.receivedRating,null);const second=nextRound.currentQuestion;
     assert.notEqual(second.id,question.id);assert.notEqual(second.theme,question.theme);
     re.send('leave_game',{gameId:game.id});await re.next('game_cancelled');
     re.send('admin_delete_user',{name:'TestAlice'});await re.next('error');
@@ -273,7 +276,7 @@ test('mirror, dodge, private rating and player feedback persist and enforce part
    a.send('play_turn_answer',{gameId:game.id,answer:'Exemple fictif'});await b.next('game_state',m=>m.state.currentAnswer==='Exemple fictif');
    b.send('play_turn_validate',{gameId:game.id,action:'valid',score:2,feedbackText:'Merci pour ta réponse.'});
    const reviewed=(await a.next('game_state',m=>m.state.phase==='choose'&&m.state.lastPlayerComment)).state;
-   assert.equal(reviewed.lastPlayerComment.text,'Merci pour ta réponse.');assert.equal(reviewed.score,undefined);assert.equal(reviewed.evaluations,undefined);assert.equal(reviewed.sageConfigured,false);
+   assert.equal(reviewed.lastPlayerComment.text,'Merci pour ta réponse.');assert.equal(reviewed.score,undefined);assert.equal(reviewed.receivedRating,null);assert.equal(reviewed.evaluations,undefined);assert.equal(reviewed.sageConfigured,false);
    a.send('play_turn_choose',{gameId:game.id,number:2});await b.next('game_state',m=>m.state.phase==='answer'&&m.state.currentQuestion?.id!==original.currentQuestion.id);
    b.send('play_turn_joker',{gameId:game.id,jokerType:'miroir'});await b.next('game_error');
    b.send('play_turn_joker',{gameId:game.id,jokerType:'esquive'});const skipped=(await a.next('game_state',m=>m.state.lastAction?.includes('Esquive'))).state;assert.equal(skipped.currentQuestion,null);assert.equal(skipped.jokers.Y.esquive,0);
@@ -642,4 +645,20 @@ test('result page displays a shared percentage and Sage commentary, not individu
  vm.runInContext("showResult({id:'g',playerX:'A',playerY:'B',rate:75,validated:6,reason:'shared',comment:'Conseil concret : soyez à l’écoute.'})",context);
  assert.equal(fields.get('result_rate').textContent,'75 %');assert.equal(fields.get('result_fill').style.width,'75%');assert.match(fields.get('result_comment').textContent,/Conseil concret/);assert.equal(views.at(-1),'result_view');
  vm.runInContext("showResult({id:'h',playerX:'A',playerY:'B',rate:null,validated:2,reason:'insufficient',comment:'Bilan bref.'})",context);assert.equal(fields.get('result_meter').hidden,true);assert.match(fields.get('result_explanation').textContent,/trois par joueur/);
+});
+
+test('next chooser sees voluntarily shared stars immediately before selecting; legacy or private score is hidden', async()=>{
+ const vm=await import('node:vm');const fields=new Map();
+ const document={getElementById:id=>{if(!fields.has(id))fields.set(id,{style:{},dataset:{}});return fields.get(id);}};
+ const context=vm.createContext({document,currentUser:'B',currentGame:{id:'g',playerX:'A',playerY:'B',turn:'Y',phase:'choose',receivedRating:4},escapeHTML:String,renderSage:()=>{},renderSurprise:()=>{}});
+ vm.runInContext(html.slice(html.indexOf('    function renderGame()'),html.indexOf('    function playChoose()')),context);
+ vm.runInContext('renderGame()',context);
+ const board=fields.get('game_board').innerHTML;
+ assert.match(board,/Note reçue : 4 étoiles sur 5/);assert.match(board,/★★★★<span class="rating-empty">★/);
+ assert.ok(board.indexOf('received-rating')<board.indexOf('id="game_number"'));
+ vm.runInContext("currentUser='A';renderGame()",context);assert.doesNotMatch(fields.get('game_board').innerHTML,/received-rating/);
+ vm.runInContext("currentUser='B';currentGame.receivedRating=null;renderGame()",context);assert.doesNotMatch(fields.get('game_board').innerHTML,/received-rating/);
+ vm.runInContext("currentGame.phase='validate';currentGame.currentQuestion={question:'Fictif'};currentGame.currentAnswer='Fictif';renderGame()",context);
+ assert.match(fields.get('game_board').innerHTML,/id="game_share_rating" checked/);
+ assert.match(fields.get('game_board').innerHTML,/Afficher mes étoiles à mon partenaire/);
 });

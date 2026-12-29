@@ -79,6 +79,11 @@
     button.success { background: var(--success); color: white; }
     button.outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
     
+    .received-rating { display:flex; flex-direction:column; align-items:center; gap:4px; margin:0 0 16px; padding:12px; background:#302a20; border:1px solid #917240; border-radius:12px; color:#ffe5ae; font-size:.92rem; }
+    .rating-stars { font-size:1.85rem; color:#ffcf65; letter-spacing:4px; line-height:1.2; }
+    .rating-empty { color:#6c6151; }
+    .share-rating { display:flex; align-items:center; gap:9px; margin:0 0 12px; font-size:.9rem; color:var(--text-muted); }
+    .share-rating input { width:20px; height:20px; margin:0; flex:0 0 20px; accent-color:var(--primary); }
     .card {
       background: var(--surface);
       padding: 20px;
@@ -405,7 +410,7 @@
     function setSyncStatus(label){const status=document.getElementById('game_sync_status');if(status.textContent!==label)status.textContent=label;}
     function clearSync(){if(syncPending)clearTimeout(syncPending.timer);syncPending=null;}
     function gameBoardKey(g){
-      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment,g.themeBonus?.id,g.finishBy,g.finishId]):'';
+      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment,g.receivedRating,g.themeBonus?.id,g.finishBy,g.finishId]):'';
     }
     function applyGameState(g,open=true){
       currentResultId=null;
@@ -826,7 +831,7 @@
         const own=g.finishBy===(currentUser===g.playerX?'X':'Y');
         html=`<h3>Bilan de fin de partie</h3>
           <p>${own?'Votre partenaire doit aussi accepter pour afficher le taux d’entente.':escapeHTML(opponent)+' souhaite terminer la partie et afficher votre taux d’entente.'}</p>
-          <p style="font-size:.85rem;">Le jeu calculera un pourcentage commun arrondi à partir des évaluations de cette partie. Vos notes individuelles ne seront pas affichées. Si vous avez tous les deux autorisé l’IA, le Sage pourra analyser jusqu’aux cinq derniers échanges, les thèmes abordés et le taux commun pour commenter le bilan.</p>
+          <p style="font-size:.85rem;">Le jeu calculera un pourcentage commun arrondi à partir des évaluations de cette partie. Le bilan ne réaffichera pas les notes individuelles. Si vous avez tous les deux autorisé l’IA, le Sage pourra analyser jusqu’aux cinq derniers échanges, les thèmes abordés et le taux commun pour commenter le bilan.</p>
           ${own?'': '<button onclick="finishAction(\'finish_accept\')">Afficher le taux et le bilan</button>'}
           <button class="outline" onclick="finishAction('finish_private')">Terminer sans afficher le taux</button>
           <button class="secondary" onclick="finishAction('finish_cancel')">Reprendre la partie</button>`;
@@ -835,6 +840,9 @@
         if (myTurn) {
           html = `
             <h3>À vous de jouer !</h3>
+            ${Number.isInteger(g.receivedRating)&&g.receivedRating>=1&&g.receivedRating<=5?`<div class="received-rating" role="status" aria-label="Note reçue : ${g.receivedRating} étoiles sur 5">
+              <span>Votre réponse a reçu</span><div class="rating-stars" aria-hidden="true">${'★'.repeat(g.receivedRating)}<span class="rating-empty">${'★'.repeat(5-g.receivedRating)}</span></div><strong>${g.receivedRating}/5</strong>
+            </div>`:''}
             <p>Choisissez un numéro (cette action débloquera une question mystère) :</p>
             ${g.themeBonus?.side===g.turn?`<div style="border:1px solid #b99950;border-radius:10px;padding:12px;margin-bottom:12px;background:#3d3020;color:#ffe5ae;">
             <strong>✨ Bonus : à vous de choisir le thème !</strong><p style="margin:6px 0 4px;font-size:.85rem;">Pour cette question seulement.</p>
@@ -906,7 +914,7 @@
               <em>"${escapeHTML(g.currentQuestion.question)}"</em><br><br>
               <strong>${escapeHTML(g.currentAnswer)}</strong>
             </div>
-            <label for="game_score">Votre évaluation secrète (sur 5)</label>
+            <label for="game_score">Votre évaluation (sur 5)</label>
             <select id="game_score" style="width:100%;padding:12px;margin:8px 0;border-radius:8px;">
               <option value="">Choisissez votre note</option>
               <option value="1">★ 1 — Très insatisfait(e)</option>
@@ -917,6 +925,7 @@
             </select>
             <label for="game_feedback">Votre commentaire (facultatif, visible par votre partenaire)</label>
             <textarea rows="3" id="game_feedback" maxlength="1000" placeholder="Expliquez votre ressenti ou posez une question complémentaire…"></textarea>
+            <label class="share-rating"><input type="checkbox" id="game_share_rating" checked> <span>Afficher mes étoiles à mon partenaire au prochain tour.</span></label>
             <button class="success" onclick="playValidate('valid')">✅ Valider (Tour suivant)</button>
             <div class="flex-row">
               <button class="warning" style="background:var(--warning); color:#000;" onclick="playValidate('details')">🔄 Demander plus de détails</button>
@@ -958,7 +967,7 @@
       const score=Number(document.getElementById('game_score')?.value);
       if(action==='valid'&&(!Number.isInteger(score)||score<1||score>5))return showNotification("Choisissez une note de 1 à 5.");
       const feedbackText=document.getElementById('game_feedback')?.value.trim()||'';
-      stopTyping();send('play_turn_validate', { gameId: currentGame.id, action, score, feedbackText });
+      stopTyping();send('play_turn_validate', { gameId: currentGame.id, action, score, feedbackText, shareRating:action==='valid'&&document.getElementById('game_share_rating')?.checked===true });
     }
     function skipIntimate(){if(currentGame){stopTyping();send('skip_intimate',{gameId:currentGame.id});}}
     function playJoker(jokerType){
@@ -1005,7 +1014,7 @@
     }
 
     function requestFinish(){
-      if(currentGame&&confirm("Terminer cette partie ? Si vous êtes tous les deux d’accord et avez donné au moins 3 évaluations chacun, un taux d’entente commun arrondi sera affiché, sans révéler vos notes individuelles. Si l’IA est autorisée par vous deux, le Sage analysera aussi les thèmes et jusqu’aux cinq derniers échanges pour rédiger son commentaire."))send('finish_request',{gameId:currentGame.id,share:true,analysis:true});
+      if(currentGame&&confirm("Terminer cette partie ? Si vous êtes tous les deux d’accord et avez donné au moins 3 évaluations chacun, un taux d’entente commun arrondi sera affiché, sans réafficher vos notes individuelles dans le bilan. Si l’IA est autorisée par vous deux, le Sage analysera aussi les thèmes et jusqu’aux cinq derniers échanges pour rédiger son commentaire."))send('finish_request',{gameId:currentGame.id,share:true,analysis:true});
     }
     function finishAction(type){if(currentGame)send(type,{gameId:currentGame.id,finishId:currentGame.finishId,...(type==='finish_accept'?{analysis:true}:{})});}
     function showResult(r){
