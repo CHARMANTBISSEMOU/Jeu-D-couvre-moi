@@ -509,8 +509,10 @@ test('80 new practical questions migrate without replacing active games; choose 
  const startV3=workerSource.indexOf('    if(!this.get("meta","couple_questions_deep_v3"))');
  const endV3=workerSource.indexOf('\n  }\n  get(kind,id)',startV3);
  assert.ok(startV3>0&&endV3>startV3);
- const v2Source=workerSource.slice(0,startV3)+workerSource.slice(endV3);
+ const forced=workerSource.replace('const granted=!g.themeBonusCooldown&&giftRandom(5)===0;', 'const granted=true;');
+ const v2Source=forced.slice(0,startV3)+forced.slice(endV3);
  const v2Build=await build({stdin:{contents:v2Source,resolveDir:join(root,'src'),sourcefile:'worker-v2-before-deep.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
+ const forcedBuild=await build({stdin:{contents:forced,resolveDir:join(root,'src'),sourcefile:'worker-v3-bonus-fixture.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
  const dir=await mkdtemp(join(tmpdir(),'decouvre-deep-bank-'));let proc,clients=[];
  async function open(){const c=await client();clients.push(c);return c;}
  try{
@@ -525,7 +527,7 @@ test('80 new practical questions migrate without replacing active games; choose 
    a.send('challenge',{targetName:'TestIntimite'});const ch=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:ch.id});const g=(await a.next('game_state')).state;
    a.send('play_turn_choose',{gameId:g.id,number:1,theme:'Argent et responsabilités'});const original=(await b.next('game_state',m=>m.state.phase==='answer')).state.currentQuestion;
    assert.equal(original.theme,'Argent et responsabilités');
-   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir,forcedBuild.outputFiles[0].text);
    const ra=await open();await login(ra,'Charles',password);
    const bank=(await ra.next('admin_update')).questions;
    assert.equal(bank.length,380);assert.equal(bank.filter(q=>q.theme==='Argent et responsabilités').length,60);assert.equal(bank.filter(q=>q.theme==='Intimité et sexualité').length,40);
@@ -538,8 +540,50 @@ test('80 new practical questions migrate without replacing active games; choose 
    assert.equal(q.currentQuestion.theme,'Intimité et sexualité');assert.ok(deepQuestions.some(x=>x.id===q.currentQuestion.id));
    ra.send('skip_intimate',{gameId:g.id});const skipped=(await rb.next('game_state',m=>m.state.lastAction==='Question intime passée, sans pénalité.')).state;
    assert.equal(skipped.turn,'X');assert.equal(skipped.currentQuestion,null);assert.deepEqual(skipped.jokers,q.jokers);assert.equal(skipped.surprise,null);
-   ra.send('play_turn_choose',{gameId:g.id,number:2,theme:'Argent et responsabilités'});const money=(await rb.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='X')).state.currentQuestion;
-   assert.equal(money.theme,'Argent et responsabilités');assert.notEqual(money.id,original.id);
-   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir);const again=await open();await login(again,'Charles',password);assert.equal((await again.next('admin_update')).questions.length,380);
+   ra.send('play_turn_choose',{gameId:g.id,number:2,theme:'Argent et responsabilités'});await ra.next('game_error');
+   ra.send('play_turn_choose',{gameId:g.id,number:2});const next=(await rb.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='X')).state.currentQuestion;
+   assert.notEqual(next.id,original.id);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir,forcedBuild.outputFiles[0].text);const again=await open();await login(again,'Charles',password);assert.equal((await again.next('admin_update')).questions.length,380);
  }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('theme bonus is one-turn, server-assigned, not consecutive, and persists across reconnect', {timeout:90000},async()=>{
+ const forced=workerSource.replace('giftRandom(5)===0','true');
+ const built=await build({stdin:{contents:forced,resolveDir:join(root,'src'),sourcefile:'worker-bonus-fixture.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-bonus-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   proc=await start(dir,built.outputFiles[0].text);
+   const a=await open();await login(a,'Charles',password);
+   a.send('admin_create_user',{name:'TestBonus'});await a.next('admin_user_created');const pin=(await a.next('admin_password_show')).password;
+   const b=await open();await login(b,'TestBonus',pin);
+   a.send('challenge',{targetName:'TestBonus'});const ch=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:ch.id});
+   const g=(await a.next('game_state')).state;const bonus=g.themeBonus;assert.equal(bonus.side,'X');assert.ok(bonus.id);
+   b.send('play_turn_choose',{gameId:g.id,number:1,theme:'Intimité et sexualité'});await b.next('game_error');
+   a.send('sync_game',{gameId:g.id,requestId:23});assert.deepEqual((await a.next('game_sync',m=>m.requestId===23)).state.themeBonus,bonus);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir,built.outputFiles[0].text);
+   const ra=await open();await login(ra,'Charles',password);const saved=(await ra.next('user_data')).games[0];assert.deepEqual(saved.themeBonus,bonus);
+   const rb=await open();await login(rb,'TestBonus',pin);
+   ra.send('play_turn_choose',{gameId:g.id,number:1,theme:'Argent et responsabilités'});
+   const selected=(await rb.next('game_state',m=>m.state.phase==='answer')).state;assert.equal(selected.currentQuestion.theme,'Argent et responsabilités');assert.equal(selected.themeBonus,null);
+   rb.send('play_turn_answer',{gameId:g.id,answer:'Un budget commun.'});await ra.next('game_state',m=>m.state.phase==='validate');
+   ra.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});const noBonus=(await rb.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='Y')).state;assert.equal(noBonus.themeBonus,null);
+   rb.send('play_turn_choose',{gameId:g.id,number:1,theme:'Argent et responsabilités'});await rb.next('game_error');
+   rb.send('sync_game',{gameId:g.id,requestId:24});assert.equal((await rb.next('game_sync',m=>m.requestId===24)).state.themeBonus,null);
+   rb.send('play_turn_choose',{gameId:g.id,number:1});await ra.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='Y');
+   ra.send('play_turn_answer',{gameId:g.id,answer:'Réponse fictive.'});await rb.next('game_state',m=>m.state.phase==='validate'&&m.state.turn==='Y');
+   rb.send('play_turn_validate',{gameId:g.id,action:'valid',score:4});const next=(await ra.next('game_state',m=>m.state.phase==='choose'&&m.state.turn==='X')).state;assert.equal(next.themeBonus.side,'X');assert.notEqual(next.themeBonus.id,bonus.id);
+   ra.send('play_turn_choose',{gameId:g.id,number:2});const random=(await rb.next('game_state',m=>m.state.phase==='answer'&&m.state.turn==='X')).state;assert.equal(random.themeBonus,null);
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('theme selector appears only for the current player awarded the bonus',async()=>{
+ const vm=await import('node:vm');const fields=new Map();
+ const document={getElementById:id=>{if(!fields.has(id))fields.set(id,{style:{},dataset:{}});return fields.get(id);}};
+ const g={id:'g',playerX:'A',playerY:'B',turn:'X',phase:'choose',themeBonus:null};
+ const context=vm.createContext({document,currentUser:'A',currentGame:g,escapeHTML:String,renderSage:()=>{},renderSurprise:()=>{}});
+ vm.runInContext(html.slice(html.indexOf('    function renderGame()'),html.indexOf('    function playChoose()')),context);
+ vm.runInContext('renderGame()',context);assert.doesNotMatch(fields.get('game_board').innerHTML,/id="game_theme"/);
+ vm.runInContext("currentGame.themeBonus={side:'X',id:'bonus'};renderGame()",context);assert.match(fields.get('game_board').innerHTML,/Bonus : à vous de choisir le thème/);assert.match(fields.get('game_board').innerHTML,/id="game_theme"/);
+ vm.runInContext("currentUser='B';renderGame()",context);assert.doesNotMatch(fields.get('game_board').innerHTML,/id="game_theme"/);
 });

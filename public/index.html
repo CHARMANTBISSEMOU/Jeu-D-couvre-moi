@@ -386,7 +386,7 @@
     function setSyncStatus(label){const status=document.getElementById('game_sync_status');if(status.textContent!==label)status.textContent=label;}
     function clearSync(){if(syncPending)clearTimeout(syncPending.timer);syncPending=null;}
     function gameBoardKey(g){
-      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment]):'';
+      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment,g.themeBonus?.id]):'';
     }
     function applyGameState(g,open=true){
       const changed=gameBoardKey(currentGame)!==gameBoardKey(g);
@@ -793,6 +793,8 @@
           html = `
             <h3>À vous de jouer !</h3>
             <p>Choisissez un numéro (cette action débloquera une question mystère) :</p>
+            ${g.themeBonus?.side===g.turn?`<div style="border:1px solid #b99950;border-radius:10px;padding:12px;margin-bottom:12px;background:#3d3020;color:#ffe5ae;">
+            <strong>✨ Bonus : à vous de choisir le thème !</strong><p style="margin:6px 0 4px;font-size:.85rem;">Pour cette question seulement.</p>
             <label for="game_theme">Thème (facultatif)</label>
             <select id="game_theme" style="width:100%;padding:12px;margin:8px 0;border-radius:8px;">
               <option value="">Tous les thèmes (au hasard)</option>
@@ -812,7 +814,7 @@
               <option value="Vie personnelle et liberté">Vie personnelle et liberté</option>
               <option value="Que ferions-nous si…">Que ferions-nous si…</option>
               <option value="Intimité et sexualité">Intimité et sexualité</option>
-            </select>
+            </select></div>`:''}
             <input type="number" id="game_number" min="1" max="1000" placeholder="Entrez un numéro">
             <button onclick="playChoose()">Valider le choix</button>
           `;
