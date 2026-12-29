@@ -587,3 +587,57 @@ test('theme selector appears only for the current player awarded the bonus',asyn
  vm.runInContext("currentGame.themeBonus={side:'X',id:'bonus'};renderGame()",context);assert.match(fields.get('game_board').innerHTML,/Bonus : à vous de choisir le thème/);assert.match(fields.get('game_board').innerHTML,/id="game_theme"/);
  vm.runInContext("currentUser='B';renderGame()",context);assert.doesNotMatch(fields.get('game_board').innerHTML,/id="game_theme"/);
 });
+
+test('final relationship rate is rounded, mutually approved, annotated, persisted and private from other users', {timeout:90000},async()=>{
+ const simulated=workerSource.replace('sageProvider(){return this.env.AI?', 'sageProvider(){return true?')
+ .replaceAll('await this.env.AI.run(', 'await (async (model,input)=>{const d=JSON.parse(input.messages[1].content);if(d.tauxEntente!==undefined){if(d.tauxEntente!==75||d.nombreEchanges!==6||d.echanges.length!==5||d.echanges.some(e=>e.noteSur5!==undefined)||!d.themes||!d.echanges.some(e=>e.reponse.includes("temps ensemble")))throw Error("invalid final context");return {response:"Points d’entente : Charles et TestBilan, vous appréciez le temps ensemble. À travailler : précisez vos attentes lorsque vos disponibilités divergent. Conseil concret : choisissez un moment calme chaque semaine qui convient aux deux."};}if(d.echanges)return {response:"Charles et TestBilan, prenez un moment de complicité ensemble."};return {response:"Charles et TestBilan, votre échange compte. Conseil concret : prenez un moment calme ensemble."};})(');
+ const built=await build({stdin:{contents:simulated,resolveDir:join(root,'src'),sourcefile:'worker-final-stub.js'},bundle:true,format:'esm',write:false,external:['cloudflare:workers']});
+ const dir=await mkdtemp(join(tmpdir(),'decouvre-final-'));let proc,clients=[];
+ async function open(){const c=await client();clients.push(c);return c;}
+ try{
+   proc=await start(dir,built.outputFiles[0].text);
+   const a=await open();await login(a,'Charles',password);
+   const users=[];
+   for(const name of ['TestBilan','TestIntrusBilan']){
+      a.send('admin_create_user',{name});await a.next('admin_user_created',m=>m.name===name);const pin=(await a.next('admin_password_show',m=>m.name===name)).password;
+      const c=await open();await login(c,name,pin);users.push({c,pin});
+   }
+   const [bData,intrusData]=users,b=bData.c,intrus=intrusData.c;
+   a.send('challenge',{targetName:'TestBilan'});const ch=(await b.next('challenge_received')).challenge;b.send('accept_challenge',{id:ch.id});const g=(await a.next('game_state')).state;await b.next('game_state');
+   a.send('sage_consent',{gameId:g.id,enabled:true,version:3});await a.next('sage_preferences',m=>m.consent.X);
+   b.send('sage_consent',{gameId:g.id,enabled:true,version:3});await b.next('sage_preferences',m=>m.consent.X&&m.consent.Y);
+   for(let i=0;i<6;i++){
+      const [q,r]=i%2?[b,a]:[a,b],turn=i%2?'Y':'X',next=i%2?'X':'Y';
+      q.send('play_turn_choose',{gameId:g.id,number:i+1});await r.next('game_state',m=>m.state.phase==='answer'&&m.state.turn===turn);
+      r.send('play_turn_answer',{gameId:g.id,answer:'Nous aimons passer du temps ensemble.'});await q.next('game_state',m=>m.state.phase==='validate'&&m.state.turn===turn);
+      q.send('play_turn_validate',{gameId:g.id,action:'valid',score:i%2?3:4+(i===0?1:0)});
+      await r.next('game_state',m=>m.state.phase==='choose'&&m.state.turn===next&&m.state.sagePending);
+      await a.next('sage_update');await b.next('sage_update');
+   }
+   a.send('finish_request',{gameId:g.id,share:true,analysis:true});const pending=(await b.next('game_state',m=>m.state.phase==='finish')).state;assert.equal(pending.finishBy,'X');assert.equal(pending.rate,undefined);
+   a.send('finish_accept',{gameId:g.id,analysis:true});await a.next('game_error');
+   intrus.send('finish_accept',{gameId:g.id,analysis:true});await intrus.next('game_error');
+   b.send('finish_cancel',{gameId:g.id});await a.next('game_state',m=>m.state.phase==='choose'&&!m.state.finishBy);
+   a.send('finish_request',{gameId:g.id,share:true,analysis:true});await b.next('game_state',m=>m.state.phase==='finish');
+   b.send('finish_accept',{gameId:g.id,analysis:true});
+   const result=(await a.next('game_finished')).result;assert.deepEqual((await b.next('game_finished')).result,result);assert.equal(result.rate,75);assert.equal(result.validated,6);assert.equal(result.analysisPending,true);assert.equal(result.evaluations,undefined);assert.equal(result.notes,undefined);
+   const updated=(await a.next('game_result_update')).result;assert.equal(updated.personalized,true);assert.match(updated.comment,/temps ensemble/);assert.match(updated.comment,/Conseil concret/);assert.equal(updated.rate,75);assert.equal(updated.analysisPending,false);
+   intrus.send('sync_game',{gameId:g.id,requestId:123});assert.equal((await intrus.next('game_sync',m=>m.requestId===123)).result,undefined);
+   b.send('sync_game',{gameId:g.id,requestId:123});assert.deepEqual((await b.next('game_sync',m=>m.requestId===123)).result,updated);
+   for(const c of clients)c.close();clients=[];await stop(proc);proc=await start(dir,built.outputFiles[0].text);
+   const recovered=await open();await login(recovered,'TestBilan',bData.pin);const data=(await recovered.next('user_data'));assert.equal(data.games.length,0);assert.deepEqual(data.results[0],updated);
+   const ra=await open();await login(ra,'Charles',password);
+   ra.send('challenge',{targetName:'TestBilan'});const newCh=(await recovered.next('challenge_received')).challenge;recovered.send('accept_challenge',{id:newCh.id});const next=(await ra.next('game_state')).state;
+   ra.send('finish_request',{gameId:next.id,share:true,analysis:true});const small=(await ra.next('game_finished',m=>m.gameId===next.id)).result;assert.equal(small.rate,null);assert.equal(small.reason,'insufficient');assert.equal(small.analysisPending,false);
+ }finally{for(const c of clients)c.close();await stop(proc);await rm(dir,{recursive:true,force:true});}
+});
+
+test('result page displays a shared percentage and Sage commentary, not individual scores',async()=>{
+ const vm=await import('node:vm');const fields=new Map(),views=[];
+ const document={getElementById:id=>{if(!fields.has(id))fields.set(id,{style:{},setAttribute(k,v){this[k]=v;}});return fields.get(id);}};
+ const context=vm.createContext({document,currentGame:{id:'g'},currentResultId:null,stopTyping:()=>{},clearSync:()=>{},sendPresence:()=>{},showView:v=>views.push(v)});
+ vm.runInContext(html.slice(html.indexOf('    function showResult(r)'),html.indexOf('    function leaveGame()')),context);
+ vm.runInContext("showResult({id:'g',playerX:'A',playerY:'B',rate:75,validated:6,reason:'shared',comment:'Conseil concret : soyez à l’écoute.'})",context);
+ assert.equal(fields.get('result_rate').textContent,'75 %');assert.equal(fields.get('result_fill').style.width,'75%');assert.match(fields.get('result_comment').textContent,/Conseil concret/);assert.equal(views.at(-1),'result_view');
+ vm.runInContext("showResult({id:'h',playerX:'A',playerY:'B',rate:null,validated:2,reason:'insufficient',comment:'Bilan bref.'})",context);assert.equal(fields.get('result_meter').hidden,true);assert.match(fields.get('result_explanation').textContent,/trois par joueur/);
+});

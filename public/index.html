@@ -337,7 +337,25 @@
       <div class="card" id="game_board">
         <!-- Dynamic game content goes here -->
       </div>
-      <button class="danger" onclick="leaveGame()">Quitter la partie</button>
+      <button class="outline" id="finish_game_button" onclick="requestFinish()">Terminer la partie · Voir le bilan</button>
+      <button class="danger" id="quit_game_button" onclick="leaveGame()">Quitter sans bilan</button>
+    </div>
+    <div id="result_view" class="view">
+      <section class="card sage-night" style="text-align:center;padding:24px;">
+        <div class="sage-sparkles" aria-hidden="true">✦ · ✧</div>
+        <h2>Taux d’entente du couple</h2>
+        <p id="result_couple" style="color:#bfcce7;"></p>
+        <div id="result_rate" style="font-size:3.3rem;font-weight:bold;color:#ffe5ae;margin:20px 0 8px;" role="status"></div>
+        <div id="result_meter" role="progressbar" aria-label="Taux d’entente du couple" aria-valuemin="0" aria-valuemax="100" style="height:10px;background:#101c3b;border-radius:12px;overflow:hidden;margin:0 0 16px;"><div id="result_fill" style="height:100%;background:linear-gradient(90deg,#a984e8,#ffd58c);border-radius:12px;"></div></div>
+        <p id="result_count"></p>
+        <p id="result_explanation" style="color:#d5dff6;line-height:1.6;"></p>
+        <section style="background:#152442;border:1px solid #52689c;border-radius:12px;padding:14px;text-align:left;margin:16px 0;">
+          <h3 style="color:#ffe5ae;margin:0 0 8px;">Le verdict du Vieux Sage</h3>
+          <p id="result_comment" role="status" aria-live="polite" style="white-space:pre-wrap;line-height:1.65;color:#f1f4ff;margin:0;"></p>
+        </section>
+        <p style="color:#bfcce7;font-size:.83rem;">Ce bilan reflète les échanges de cette partie, pas la valeur ni l’avenir de votre relation. Les notes individuelles restent privées.</p>
+        <button onclick="goToLobby()">Retour au Lobby</button>
+      </section>
     </div>
     
   </div>
@@ -349,6 +367,7 @@
     let currentUser = null;
     let isAdmin = false;
     let currentGame = null;
+    let currentResultId=null;
     let totalQuestionsCount = 0; // Will receive this from server if needed, or assume large.
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     
@@ -386,9 +405,10 @@
     function setSyncStatus(label){const status=document.getElementById('game_sync_status');if(status.textContent!==label)status.textContent=label;}
     function clearSync(){if(syncPending)clearTimeout(syncPending.timer);syncPending=null;}
     function gameBoardKey(g){
-      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment,g.themeBonus?.id]):'';
+      return g?JSON.stringify([g.id,g.turn,g.phase,g.currentQuestion,g.currentAnswer,g.validationFeedback,g.lastAction,g.jokers,g.lastPlayerComment,g.themeBonus?.id,g.finishBy]):'';
     }
     function applyGameState(g,open=true){
+      currentResultId=null;
       const changed=gameBoardKey(currentGame)!==gameBoardKey(g);
       if(currentGame?.id!==g.id)setPartnerPresence(null);
       if(changed)stopTyping(false);
@@ -419,6 +439,7 @@
       if(ws.readyState===WebSocket.OPEN&&currentUser&&!awaitingGameSnapshot)reconcileGame();
     }
     function clearIdentity(){
+      currentResultId=null;
       stopTyping(false);clearSync();currentUser=null;isAdmin=false;currentGame=null;awaitingGameSnapshot=false;
       document.getElementById('btn_go_admin').style.display='none';
       document.getElementById('challenge_modal').style.display='none';
@@ -478,7 +499,7 @@
     }
 
     function goToLobby(){
-      stopTyping(false);clearSync();currentGame=null;sendPresence();
+      currentResultId=null;stopTyping(false);clearSync();currentGame=null;sendPresence();
       showView('lobby_view');
     }
 
@@ -562,8 +583,10 @@
             clearTimeout(connectionTimer);connectionTimer=null;awaitingGameSnapshot=false;
             const games=data.games||[];
             const game=games.find(g=>g.id===resumeGameId)||games[0];
+            const result=(data.results||[]).find(r=>r.id===resumeGameId||r.id===currentResultId);
             resumeGameId=null;
             if(game){applyGameState(game);}
+            else if(result){showResult(result);}
             else{currentGame=null;showView('lobby_view');}
             sendPresence();
           }
@@ -583,10 +606,17 @@
           clearSync();
           if(currentGame?.id!==data.gameId)break;
           if(data.state){applyGameState(data.state,false);setPartnerPresence(data.partnerPresence);}
+          else if(data.result){showResult(data.result);}
           else{currentGame=null;showView('lobby_view');showNotification('Cette partie est terminée.');}
           break;
         case 'presence_update':
           if(currentGame?.id===data.gameId)setPartnerPresence(data);
+          break;
+        case 'game_finished':
+          if(!currentGame||currentGame.id===data.gameId){showResult(data.result);}
+          break;
+        case 'game_result_update':
+          if(currentResultId===data.result?.id)showResult(data.result);
           break;
         case 'game_cancelled':
           stopTyping(false);clearSync();currentGame = null;sendPresence();
@@ -775,6 +805,7 @@
         } list.append(row);
       }
       for (const g of data.games || []) { const b=document.createElement('button'); b.className='outline'; b.textContent='Reprendre la partie contre '+(g.playerX===currentUser?g.playerY:g.playerX); b.onclick=()=>{applyGameState(g);reconcileGame();}; list.append(b); }
+      for(const r of data.results||[]){const b=document.createElement('button');b.className='outline';b.textContent='Dernier bilan avec '+(r.playerX===currentUser?r.playerY:r.playerX);b.onclick=()=>showResult(r);list.append(b);}
       if(!list.children.length) list.textContent='Aucun défi ni partie en cours.';
     }
     // -- GAME --
@@ -788,7 +819,19 @@
       
       const myTurn = (g.turn === 'X' && g.playerX === currentUser) || (g.turn === 'Y' && g.playerY === currentUser);
       
-      if (g.phase === 'choose') {
+      document.getElementById('sage_card').hidden=g.phase==='finish';
+      document.getElementById('finish_game_button').hidden=g.phase==='finish';
+      document.getElementById('quit_game_button').hidden=g.phase==='finish';
+      if(g.phase==='finish'){
+        const own=g.finishBy===(currentUser===g.playerX?'X':'Y');
+        html=`<h3>Bilan de fin de partie</h3>
+          <p>${own?'Votre partenaire doit aussi accepter pour afficher le taux d’entente.':escapeHTML(opponent)+' souhaite terminer la partie et afficher votre taux d’entente.'}</p>
+          <p style="font-size:.85rem;">Le jeu calculera un pourcentage commun arrondi à partir des évaluations de cette partie. Vos notes individuelles ne seront pas affichées. Si vous avez tous les deux autorisé l’IA, le Sage pourra analyser jusqu’aux cinq derniers échanges, les thèmes abordés et le taux commun pour commenter le bilan.</p>
+          ${own?'': '<button onclick="finishAction(\'finish_accept\')">Afficher le taux et le bilan</button>'}
+          <button class="outline" onclick="finishAction('finish_private')">Terminer sans afficher le taux</button>
+          <button class="secondary" onclick="finishAction('finish_cancel')">Reprendre la partie</button>`;
+      }
+      else if (g.phase === 'choose') {
         if (myTurn) {
           html = `
             <h3>À vous de jouer !</h3>
@@ -924,7 +967,7 @@
     }
     function renderSurprise(){
       const card=document.getElementById('surprise_card'),s=currentGame?.surprise;
-      card.hidden=!s;if(!s)return;
+      card.hidden=!s||currentGame?.phase==='finish';if(!s||currentGame?.phase==='finish')return;
       const title=document.getElementById('surprise_title'),gift=document.getElementById('surprise_open'),hint=document.getElementById('surprise_hint'),reveal=document.getElementById('surprise_reveal');
       title.textContent=s.revealed?(s.title||'Votre cadeau se prépare…'):'Un cadeau pour vous deux';
       gift.hidden=Boolean(s.revealed);gift.dataset.taps=String(s.taps||0);
@@ -961,8 +1004,25 @@
       send('sage_consent',{gameId:currentGame.id,enabled,version:3});
     }
 
+    function requestFinish(){
+      if(currentGame&&confirm("Terminer cette partie ? Si vous êtes tous les deux d’accord et avez donné au moins 3 évaluations chacun, un taux d’entente commun arrondi sera affiché, sans révéler vos notes individuelles. Si l’IA est autorisée par vous deux, le Sage analysera aussi les thèmes et jusqu’aux cinq derniers échanges pour rédiger son commentaire."))send('finish_request',{gameId:currentGame.id,share:true,analysis:true});
+    }
+    function finishAction(type){if(currentGame)send(type,{gameId:currentGame.id,...(type==='finish_accept'?{analysis:true}:{})});}
+    function showResult(r){
+      if(!r)return;
+      stopTyping(false);clearSync();currentGame=null;currentResultId=r.id;sendPresence();
+      document.getElementById('result_couple').textContent=r.playerX+' & '+r.playerY;
+      const hasRate=Number.isInteger(r.rate);
+      document.getElementById('result_rate').textContent=hasRate?r.rate+' %':'Bilan terminé';
+      const meter=document.getElementById('result_meter');meter.hidden=!hasRate;
+      if(hasRate){meter.setAttribute('aria-valuenow',String(r.rate));document.getElementById('result_fill').style.width=r.rate+'%';}
+      document.getElementById('result_count').textContent=r.validated+' réponse'+(r.validated===1?'':'s')+' évaluée'+(r.validated===1?'':'s');
+      document.getElementById('result_explanation').textContent=hasRate?'Pourcentage des points de satisfaction sur le maximum possible, arrondi à 5 points. Continuez à vous écouter et à avancer ensemble.':r.reason==='insufficient'?'Pas encore assez d’évaluations pour un bilan représentatif : au moins trois par joueur sont nécessaires.':'Vous avez terminé sans partager le taux.';
+      document.getElementById('result_comment').textContent=(r.comment||'Prenez le temps de retenir ce que vous avez appris ensemble.')+(r.analysisPending&&Date.now()-r.endedAt<20000?'\n\nLe Sage prépare votre analyse personnalisée…':'');
+      showView('result_view');
+    }
     function leaveGame() {
-      if(confirm("Voulez-vous vraiment quitter la partie en cours ?")) {
+      if(confirm("Voulez-vous vraiment quitter la partie sans bilan ?")) {
         send('leave_game', { gameId: currentGame.id });
       }
     }
